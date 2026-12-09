@@ -1,123 +1,320 @@
 # TAK Map
 
-**Current release: v1.5.0-i004** · Web-based TAK mapping, operational awareness, and offline navigation.
+**Latest development package: v1.5.0-i053** · Web-based TAK mapping, situational awareness, terrain analysis, communications planning, and offline navigation.
 
-TAK Map brings live TAK objects, local and imported geographic data, offline basemaps, weather, infrastructure overlays, and route planning into a browser-based 2D/3D map. It integrates with OpenTAKServer, TAK Gateway, XTAK VEIL nodes, and locally prepared NDM routing/elevation data.
+> **Repository source status:** The `main` branch currently contains i004 source; the capabilities below describe the accumulated i053 development package. The source synchronization to i053 is pending. No GitHub release or tag has been created for i053.
 
-> **Release status:** i004 is a maintenance hotfix for i003 installation. The README describes functionality delivered across the current release series; individual integrations may require separate services, data packages, credentials, or operator configuration. Live operation depends on the installed host and connected data sources.
+TAK Map is a self-hosted, browser-based mapping platform that brings live TAK objects, geographic information, terrain intelligence, weather, infrastructure overlays, navigation, and decentralized data synchronization into a unified 2D/3D operational environment.
+
+Designed for connected and disconnected environments, TAK Map supports independent operation using locally stored maps, elevation datasets, navigation graphs, and reachable Token Mesh peers. It integrates with OpenTAKServer, TAK Gateway, TAK Rig, XTAK, XTAK VEIL, and Navigation Data Manager (NDM), subject to compatible versions and configuration.
 
 ## Key capabilities
 
 ### Maps, layers, and terrain
 
-- **2D and 3D mapping:** Interactive Leaflet 2D maps and Cesium terrain mode, with saved and imported routes, shapes, and relevant objects displayed across views.
-- **Layer composition:** Enable multiple basemaps, reorder layers, and adjust per-layer opacity, Blend, Tone, and custom map-detail controls.
-- **Saved per-user preferences:** Basemap enablement, ordering, opacity, Blend, and Tone persist on the TAK Map server by authenticated user (introduced in i699). Existing browser-only settings can be migrated explicitly.
-- **Imported basemaps:** Custom source support, including configured XYZ sources and imported Custom XML sources where compatible.
-- **Offline maps:** Download geographically selected areas as MBTiles, apply as basemaps, rename completed packs, send packs to EUDs, and manage existing maps. Imported maps support a TMS/XYZ tile-row setting.
-- **Offline coverage selection:** Current View, Draw Area, 50 U.S. states, and separate North/Central/South California regions. Polygon-defined download areas are clipped to their boundaries.
-- **Large download handling:** Downloads partition internally into bounded batches and produce one MBTiles file; the default per-batch tile limit is 250,000 tiles (configurable). Pause/resume, missing-tile retries, and Retry/Finish are supported.
-- **Offline performance:** i003 added a read-only SQLite connection pool, cached map catalog lookup, smoother tile requests during panning, and scaling of the highest downloaded native zoom. i004 fixes installation of the required backend module.
+- **2D and 3D mapping:** Interactive Leaflet 2D maps and Cesium terrain mode.
+- **Layer composition:** Multiple basemaps, layer ordering, independent opacity, Blend, Tone, and map-detail controls.
+- **Per-user preferences:** Server-hosted basemap selections and display preferences.
+- **Offline maps:** Download, import, rename, manage, and distribute compatible raster MBTiles.
+- **Custom basemaps:** Configured XYZ sources and compatible Custom XML sources.
+- **Geographic download areas:** Current view, custom areas, all 50 U.S. states, and Northern, Central, and Southern California.
+- **Large downloads:** Bounded batches, pause/resume, missing-tile retries, and completion of partial downloads.
+- **Offline performance:** Read-only SQLite connection pooling, cached catalog lookup, native zoom handling, and optimized offline panning.
+- **Map distribution:** Send prepared offline map packages to compatible EUDs.
+- **Map interaction:** Cursor-centered animated zoom and configurable scroll-wheel behavior.
 
-Offline maps provide only the tiles and zoom detail actually downloaded. Upscaling beyond the highest available native zoom does **not** add terrain or imagery resolution. Source-provider licensing, authentication requirements, and available disk space still apply.
+Downloaded imagery retains its native resolution; upscaling cannot create additional map detail. Map-provider licensing and attribution apply.
 
-### Navigation, routes, and elevation
+### XTAK Offline Map Downloader integration
 
-- **Route creation:** Manual and road-following routes, draggable waypoints, insertion on route lines, per-waypoint controls, distance summaries, and editable saved routes.
-- **NDM / Valhalla integration:** Use operator-prepared, registered regional navigation graphs for road routing, with local graph selection and a movable Routing Data control.
-- **Route geometry:** Save full resolved road geometries instead of retaining only waypoint anchors. Unresolved road legs remain explicit rather than silently fabricating connections.
-- **Elevation profiles:** Compact and extended floating route profiles with position and steep-section inspection where supported by available elevation data.
-- **MVUM overlays:** Motor Vehicle Use Map data can be shown for available navigation regions, with visibility controls.
-- **Terrain-aware objects:** Saved/imported routes and shapes can display in 3D with their existing styling and visibility preferences.
+Prepare offline map libraries on Windows with the [XTAK Offline Map Downloader](https://github.com/5lyf0x/XTAK-Map-Downloader), then deploy them to TAK Map without downloading the same imagery again.
 
-**Requirements and limitations:** Road routing requires a compatible local Valhalla service and prepared NDM navigation data. A single continuous connected graph is needed for reliable routes crossing regional/state boundaries. Native NDM terrain geometry in Cesium is **not** presented here as a completed feature; it remains dependent on further data and datum integration.
+- Supports the existing XTAK-VEIL-MAPS v1 package format and compatible loose raster MBTiles.
+- Automatically discovers compatible maps on USB storage connected to the TAK Map server.
+- Verified USB maps appear in **Basemap Layers → USB Maps** while connected; they disappear from the list and active layers on disconnection.
+- Direct USB operation reads map files without copying them into internal storage.
+- **Offline Maps → Import Maps** copies selected maps to permanent internal storage, with geographic grouping, capacity checks, progress, cancellation, staged copying and SHA-256 verification.
+- Verified internal copies remain available after removing the drive; identical copies are consolidated where verified.
+- Supports PNG, JPEG, WebP, TMS and XYZ tile schemes, along with administrator-configured server import directories.
+- Original USB map files are protected from TAK Map deletion operations.
+
+First-time discovery can take time while verification runs. Physical USB hotplug, filesystem compatibility, sustained large transfers and live 3D imagery require field validation. The downloader's export format is unchanged.
+
+## Terrain Analysis
+
+An integrated workspace for offline-capable geographic analysis using available local elevation datasets.
+
+### Peaks
+
+- Find distinct summits inside a selected geographic area.
+- Rank peaks by elevation and configure minimum geographic separation.
+- Save selected results as Local Data point markers.
+
+### Viewshed
+
+- Evaluate candidate observer locations, configurable observer heights and analysis ranges.
+- Estimate visible terrain and visibility to selected point markers.
+- Account for supported point altitude references and terrain obstructions.
+
+### Line of Sight
+
+- Evaluate candidate locations against multiple selected target points.
+- Identify locations satisfying all required target-visibility constraints.
+- Report sampled visibility and save qualifying locations.
+
+### Elevation Profile
+
+- Analyze elevation along compatible routes and open shapes.
+- Display elevation over distance, ascent/descent, grade and numbered map vertices.
+- Report available terrain sampling and coverage.
+
+### Elevation Analysis
+
+- Generate area-based elevation color overlays.
+- Choose automatic or manual elevation scales, continuous gradients or discrete bands.
+- Adjust elevation intervals and overlay opacity.
+- Display a synchronized graphical elevation legend, minimum/maximum/mean elevation and elevation difference.
+- Inspect sampled elevation through 2D cursor readings.
+- Leave missing elevation samples transparent.
+
+### Slope Analysis
+
+- Generate geographic slope heatmaps within selected shapes.
+- Configure thresholds in degrees or percentage grade.
+- Display a graphical slope legend and sampled terrain statistics.
+
+### RF Link Analysis
+
+- Select point markers as radio endpoints.
+- Search an offline catalog of 110 radio and antenna model identities.
+- Configure frequency, channel bandwidth, transmit power, gain, receiver sensitivity, antenna height, bearing, beamwidth and planning range.
+- Automatically populate available equipment specifications, with manual overrides and external antenna support.
+- Display independent directional or omnidirectional antenna geometry on the map as parameters change.
+- Evaluate sampled terrain obstructions, Fresnel clearance and link budget, with illustrative throughput estimates.
+
+Terrain accuracy depends on dataset coverage, resolution and compatible altitude references. RF sectors are configured geometric coverage, not measured propagation footprints. RF range and throughput are estimates, and many catalog entries still require manual technical specifications.
+
+## Navigation, routes, and elevation
+
+- Manual and road-following routes, draggable waypoints, insertion on route lines, and editable saved routes.
+- Local NDM / Valhalla integration for prepared regional routing graphs and offline routing.
+- Preserve complete resolved route geometry; unresolved road legs remain explicit.
+- Compact and extended floating route elevation profiles.
+- Movable Routing Data controls and available MVUM overlays.
+- Terrain-aware display of supported routes and shapes in 3D.
+
+Road routing requires a compatible Valhalla service and a connected navigation graph for the desired route. Native NDM-to-Cesium terrain-mesh integration is not claimed complete.
+
+## Drawing tools and geographic objects
+
+Create, inspect, edit, store and share supported point markers, routes, polylines, circles, ellipses, squares, rectangles, polygons, freehand shapes and Range Rings.
+
+- TAK Icon Registry with MIL-STD-2525C tactical and custom symbols.
+- Point altitude, altitude reference, status and remarks.
+- Move Point with draggable preview and save/cancel.
+- Geometry-specific editing and measurement controls.
+- Configurable stroke and fill colors, opacity, thickness and supported line styles.
+- Marker-centered drawing and geodesic circle/square construction.
+- Overlapping-object selection and native Local Data / Mesh editing.
+- Identity-based consolidation of duplicate local and synchronized objects.
+
+### Range Rings
+
+- Create concentric distance rings centered on an existing point marker or a manually selected location.
+- Adjust ring count, spacing, style and distance labels.
+- Select and edit a ring group as one logical object.
+- Automatically persist private Range Rings on the server across browser sessions and server restarts.
+- Explicitly promote private rings to Local Data and publish supported objects through Token Mesh.
+
+Older clients may only render an outer-boundary approximation. Native Range Rings compatibility in other applications requires corresponding implementations. General private persistence for other temporary objects is still under development.
+
+## Token Mesh v6
+
+Decentralized synchronization of supported geographic objects, position information, files and messages between compatible reachable peers without requiring a centralized TAK Server or internet connection.
+
+### Mesh management
+
+- Multiple simultaneous memberships, server-wide enrollment and synchronization controls.
+- Invitation codes and QR enrollment.
+- Independent Mesh controls, peer discovery and connection status.
+- Authenticated encrypted peer communication.
+- Scoped object journals, revisions, offline reconciliation and connection recovery.
+- Mesh backup and recovery functions where supported.
+
+### Geographic object and file synchronization
+
+- Point markers, shapes, routes and supported Range Rings.
+- Explicit Local Data publication, including multiple selected Meshes.
+- Native editing and revision synchronization.
+- Local and shared deletion controls and identity reconciliation.
+- Supported file payloads up to 512 MiB, paginated inventories and chunked transfer.
+- Metadata-only file inventory and on-demand retrieval where supported, with SHA-256 integrity verification.
+- Objects inventory with ALL, POINTS, SHAPES and FILES categories.
+
+### Position Location Information (PLI)
+
+- Receive-only PLI from compatible peers.
+- EUD callsign, position, status and last-known location display.
+- EUD inspection and supported 2D/3D rendering.
+
+Complete cross-platform Token Mesh v6 conformance is not claimed; interoperability depends on compatible peer versions and capabilities.
+
+## Token Mesh Chat
+
+Integrated floating messaging interface for compatible Token Mesh networks.
+
+- Group and private messaging with ALL MEMBERS and individual contact selection.
+- Account-specific messaging identities, signed records and encrypted private communications.
+- Eight-character contact verification codes and verified/unverified contact indicators.
+- Pending, Sent, Delivered, Read and Failed message states.
+- Automatic read receipts for visible messages, with account preferences.
+- Immediate optimistic outgoing rows, retry and reconciliation.
+- Authenticated remote callsign updates, paginated conversation history and local-only Clear History.
+- Notification preferences and movable, collapsible, vertically resizable chat panel.
+- Thirty-day synchronization eligibility for group and private messages, subject to membership join boundaries.
+
+Local history may outlast relay retention. Chat is independent of conventional TAK Server messaging; it does not automatically bridge networks.
+
+## Weather and environmental awareness
 
 ### NOAA/NWS weather
 
-- **Weather layers in BASEMAP:** Independent radar and National Weather Service alert controls, including saved visibility and opacity.
-- **Radar:** NOAA/NWS MRMS-derived precipitation reflectivity through a same-origin proxy with cache and upstream recovery behavior for 2D/3D display.
-- **Alerts:** NWS watch, warning, and advisory polygons with associated map interaction.
-- **Radar timeline:** Historical-frame selection and Play/Pause/LIVE controls, subject to upstream frame availability and coverage.
-- **Unified styling:** Weather opacity uses the same Soft Pill interaction as other basemap layers.
+- NOAA/NWS MRMS-derived radar, same-origin proxy, caching and upstream recovery.
+- NWS watch, warning and advisory polygons.
+- Historical radar timeline, playback and live controls.
+- Independent layer visibility and opacity, with supported 2D/3D display.
 
-Radar is an online data source unless independently cached; historical coverage and frame availability depend on the upstream providers. Weather layers do not imply a fully offline forecast service.
+### XTAK VEIL FIS-B weather
 
-### Infrastructure and local data
+- Automatically recognizes compatible read-only weather Meshes.
+- Display supported received radar, METAR, winds/temperatures aloft and other available decoded weather products.
+- Independent weather layer controls without publishing back to the weather source.
 
-- **Infrastructure overlays:** Organized GIS layers with offline dataset use, optional source acquisition/import flows, per-layer visibility, colors, minimum zoom, and displayed/available feature counts.
-- **GIS interactions:** Search and attribute filters, selectable point and line features, contextual details, copy coordinates, zoom to feature, and object export.
-- **Viewport performance:** Bounded per-layer viewport rendering (5,000 features per layer in the i686 series) and data paging to avoid unnecessary full-dataset rendering.
-- **Local Data:** Persist map points, routes, shapes, and imported geospatial datasets between sessions without the earlier silent import eviction or route-geometry truncation defects.
-- **Icon Registry:** TAK tactical and custom symbol support, including point-symbol fallbacks where applicable.
+Internet weather requires upstream access or available cache. FIS-B availability depends on compatible receiver coverage and decoded products. Weather is intended for situational awareness, not certified aviation navigation.
 
-Availability of individual infrastructure layers depends on imported local datasets and enabled sources. Display budgets do not intentionally delete underlying GIS data.
+## Infrastructure and Local Data
 
-### Live tracking and TAK connectivity
+- Organized GIS overlays and supported dataset acquisition/import.
+- Per-layer visibility, colors, minimum zoom and feature counts.
+- Feature search, attribute filters, inspection, coordinate copying, zoom-to-feature and export.
+- Bounded viewport rendering and paging.
+- Persistent points, routes, shapes and imported datasets.
+- Available import provenance in object details.
+- Explicit sharing to compatible TAK destinations and Token Mesh memberships.
 
-- **OpenTAKServer:** User login/certificate integration, live TAK objects, Missions/Data Sync, native shape editing, and authorized Mission association.
-- **TAK Gateway:** ADS-B/AIS ingestion and separate Replay integration, with independently configurable client-certificate policies for Gateway Data and Replay.
-- **Replay:** Recorded periods, time-based Jump and Search, reconstructed state, and navigation to indexed aircraft, vessel, and EUD appearances when supported by the Gateway.
-- **XTAK VEIL:** Node discovery/status, optional authenticated API snapshot/WebSocket sync, and compatible UDP CoT ingest; multiple receiver observations can retain node provenance.
-- **Aviation and maritime awareness:** ADS-B aircraft silhouettes and operator details, AIS vessel symbols, selected-object emphasis, and live map search.
-- **APRS and tactical symbols:** VEIL APRS symbol mapping and Icon Registry-backed map artwork where data is available.
-- **Operational status strip:** Compact EUD, VEIL, Downloads, LAN, and Internet status, with TAK status when configured.
-- **Map tools:** Range Rings, object selection, saved map interactions, and associated operator controls.
+Available infrastructure depends on installed datasets and configured sources.
 
-Connected services can be independently unavailable. Their cards, authentication, and data visibility do not mean the associated remote service or feed is installed automatically.
+## Live tracking and TAK connectivity
 
-## What's new in v1.5.0
+### OpenTAKServer
 
-| Release | Highlights |
+User authentication and certificate integration, live TAK objects, Missions/Data Sync, native geographic object editing and authorized Mission association.
+
+### TAK Gateway
+
+ADS-B aircraft and AIS maritime data, aircraft silhouettes and vessel symbols, search, object inspection and Replay with supported recorded periods, Jump and Search. Gateway Data and Replay have independent client-certificate policies.
+
+### XTAK VEIL
+
+Node discovery/status, optional authenticated API snapshots and WebSocket synchronization, compatible UDP CoT ingest, receiver observation provenance, APRS symbols and read-only FIS-B weather integration.
+
+Connected services are independently configured. Availability of an integration does not imply that the external service or dataset is installed automatically.
+
+## Personal User Settings
+
+Account-scoped settings are retained by the server.
+
+| Tab | Settings |
 | --- | --- |
-| **i004** | Fixes failed service startup after i003 by installing the bundled `tak_map_offline_perf_i003.py` module before backend startup. |
-| **i003** | Pooled read-only SQLite MBTiles serving, faster catalog lookup, smoother offline pan/zoom, safe tile caching, and imported TMS/XYZ row selection. |
-| **i002** | Restores reliable startup population of saved Offline Maps and the completed-pack Rename action. |
-| **i001** | Rename completed offline maps; natural alphabetical sorting; scrollable 600px map list; consistent sidebar version identity. |
+| Units | Altitude, elevation, distance, area, speed, coordinates, bearings and altitude reference preferences |
+| Map | Startup map preferences, EUD icon size, point marker icon size, map label size and scroll-wheel zoom behavior |
+| Drawing | Default stroke/fill colors, thickness, opacity and line style |
+| Chat | Read receipts and notification preferences |
+| Display | Date, time and time zone preferences |
 
-### Major additions from the late v1.4.0 series
+Personal display preferences are independent of synchronized geographic objects. Unit support is implemented across supported displays and controls; the comprehensive Terrain Analysis unit audit is ongoing.
 
-- **i699:** State/area offline downloads, large bounded download jobs, improved Offline Maps UI, and server-side per-user basemap preferences.
-- **i696–i698:** Historical radar timeline, radar interface refinements, offline download limits, and terrain/interface corrections.
-- **i691–i695:** Native BASEMAP weather controls, MRMS radar proxy, NWS alerts, reliability improvements, and Infrastructure sidebar refinements.
-- **i690:** Operational status strip for EUDs, VEIL, downloads, LAN, and Internet.
+## Interface and operational awareness
 
-Detailed retained release notes are available in [the i690–i699 release-note files](https://github.com/5lyf0x/tak-map/tree/main), along with `CHANGELOG.md` and `docs/RELEASES.md`. Older standalone release-note and validation files have been removed from the current branch; historical changes remain accessible in Git history.
+- Consistent dark slate interface, themed dialogs and numeric steppers.
+- Movable, collapsible terrain panels with viewport containment and searchable equipment selectors.
+- Operational status indicators for EUDs, VEIL, downloads, LAN, Internet and configured TAK services.
+- Administrator Split Panel: account information and actions on the left; TAK Identity and Sentinel Hub configuration on the right.
+- Configure Server, User Settings and Copy TAK UID controls.
+- User Settings dropdowns activate only from the actual control, not from labels or empty row space.
+- Version identification in the application and login interface.
+
+## Offline operation
+
+| Capability | Offline availability |
+| --- | --- |
+| Downloaded, imported and connected USB basemaps | Yes |
+| Drawing, Local Data and private Range Rings | Yes |
+| Terrain Analysis / RF Link Analysis | With local elevation data and necessary parameters |
+| Road navigation | With local routing service and prepared data |
+| Infrastructure overlays | With locally stored datasets |
+| Token Mesh and Chat | With reachable compatible peers |
+| VEIL FIS-B weather | With a compatible receiver and network |
+| Internet weather | Requires upstream access or available cache |
+
+Offline operation still requires suitable local datasets, configured services and communications links where applicable.
+
+## Recent development highlights
+
+| Iterations | Major additions |
+| --- | --- |
+| **i053** | Corrected dropdown click targets across all five User Settings tabs. |
+| **i052** | Administrator Split Panel, renamed configuration actions and Copy TAK UID. |
+| **i051** | XTAK Offline Map Downloader compatibility, temporary USB basemaps and verified internal map imports. |
+| **i050** | Elevation Analysis, graphical slope legend and terrain panel viewport fixes. |
+| **i049** | Persistent private Range Rings, point icon sizing, themed numeric controls, searchable RF selectors, live antenna sectors, slope heatmaps and numbered profile vertices. |
+| **i048** | Expanded Terrain Analysis workspace, RF Link Analysis and native synchronized Range Rings. |
+| **i037–i047** | Terrain Overlook, Peaks, Viewshed, Line of Sight, geometry and point editing, User Settings and Icon Registry refinements. |
+| **i028–i036** | Token Mesh Chat, contact verification, read receipts, reconciliation and retention improvements. |
+| **i005–i027** | Multi-Mesh management, PLI, v6 transport, object/file synchronization, chat and weather Mesh development. |
+| **i001–i004** | Offline map management, map renaming, tile-serving optimization and installer corrections. |
+
+See [CHANGELOG.md](CHANGELOG.md) and [release history](docs/RELEASES.md) for retained development history.
 
 ## Installation and upgrade
 
-TAK Map is intended for installation on its supported Linux host using the included installer. For **v1.5.0-i004**, extract the complete release ZIP into a **new** versioned directory:
+TAK Map is intended for installation on a supported Linux host using the included installer. If you have the complete i053 source ZIP, extract it into a new versioned directory:
 
 ```bash
 cd ~/Downloads
-unzip -o tak-map-v1.5.0-i004.zip -d tak-map-v1.5.0-i004
-cd tak-map-v1.5.0-i004
+unzip -o tak-map-v1.5.0-i053.zip -d tak-map-v1.5.0-i053
+cd tak-map-v1.5.0-i053
 sudo ./install.sh
 ```
 
-Do **not** overlay a previously extracted release directory. Keep the last working release package available for rollback. The installer is intended to retain existing configuration and data in `/var/lib/tak-map`; back up critical data and `/etc/tak-map.env` before upgrades.
+Do not overlay a previously extracted source directory. Routine upgrades are intended to preserve existing configuration, offline maps, Local Data, Mesh memberships and application state. Back up critical data and configuration, and retain your last working source package for rollback.
 
-**i004 specifically:** If the i003 installation failed because `tak_map_offline_perf_i003.py` was not copied to `/opt/tak-map/`, i004 installs that module as part of the normal installation. No map-pack re-download or map-data reset is required for this fix.
+## Documentation
 
-## Configuration and integrations
+- [Configuration](CONFIGURATION.md)
+- [Gateway Data configuration](docs/GATEWAY-DATA-CONFIG-MODAL.md)
+- [Gateway certificate configuration](docs/GATEWAY-DATA-OPTIONAL-CERTIFICATE.md)
+- [Replay mode](docs/REPLAY-MODE.md)
+- [Release history](docs/RELEASES.md)
+- [Changelog](CHANGELOG.md)
 
-Integrations are configured independently. Relevant local documentation includes:
+The i053 source package also contains the Token Mesh v6 specification, connection/session standard, Range Rings object specification and focused validation reports.
 
-- [Gateway Data configuration](docs/GATEWAY-DATA-CONFIG-MODAL.md) for connection and authentication options.
-- [Optional Gateway certificates](docs/GATEWAY-DATA-OPTIONAL-CERTIFICATE.md) for Gateway Data versus Replay policies.
-- [Replay mode](docs/REPLAY-MODE.md) for recording playback and search.
-- [Release history](docs/RELEASES.md) and [changelog](CHANGELOG.md) for previous changes.
+## Development status and limitations
 
-Server-hosted preferences are scoped to the authenticated user and the particular TAK Map server; they do not automatically synchronize between independent servers. Routing graphs, elevation packages, GIS downloads, data-provider connections, and VEIL/Gateway services must be supplied or configured separately as needed.
+TAK Map is under active development. i053 is a source candidate, not a fully certified production release.
 
-## Known boundaries
-
-- Native NDM-to-Cesium terrain-mesh integration is not claimed as complete.
-- Offline basemaps do not make online radar, alerts, tracking services, or remote TAK/Gateway APIs available offline.
-- A cross-state road route requires a compatible, connected navigation graph; simply registering multiple separate region packages does not create one.
-- Installed behavior and external-data coverage should be checked on the actual TAK Map host; source-side validation is not a substitute for live service verification.
+- Many of the 110 RF equipment identities still need complete verified technical specifications.
+- General private temporary-object persistence beyond Range Rings remains unfinished.
+- Complete measurement-unit auditing, live 3D rendering and cross-app interoperability remain subject to further validation.
+- Physical USB hotplug and sustained large-volume map transfers require field testing.
+- Native NDM terrain-mesh integration is not claimed complete.
+- Offline imagery and data cannot replace unavailable online services.
+- RF and terrain results are planning aids, not substitutes for field measurements.
+- Focused automated regression tests, including the mandatory Chromium Icon Registry suite, passed for i053; exhaustive historical regression and deployed-system validation remain outstanding.
 
 ## Version
 
-**TAK Map 1.5.0 — iteration i004**
+**Latest development package: TAK Map 1.5.0 — iteration i053**
 
-This README describes the repository's current release and its accumulated user-facing capabilities rather than serving as a per-iteration validation log.
+Self-hosted mapping. Offline navigation. Terrain intelligence. Decentralized communications.
