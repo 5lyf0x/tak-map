@@ -1,0 +1,7 @@
+# TAK Map v1.5.0-i032
+- Enter and Send display an optimistic Pending row and clear/focus the composer before the asynchronous request resolves. Requests retain a scoped UUID; durable admission records it transactionally, fast history echoes it, and matching server rows replace the temporary row. Retry uses the original UUID. Pending browser-only submissions are in memory until server admission; reloading before acceptance can lose an unadmitted draft. Server-admitted messages and receipt intents are durable across restart.
+- Fast chat snapshots at 500ms while visible, slower membership polling, asynchronous older-page status refresh, keyed DOM row reuse. This is a targeted polling implementation, not a server delta/push API. Existing auto-read visibility, read preferences, trust and room per-recipient counts retained.
+- Background account maintenance/wake on send/read, independent bounded authenticated priority Chat exchange, per-peer acknowledgement and ordinary fallback. Local admission and exchange timing debug logs, without message contents. Existing locks can still introduce latency under load; no guarantee of immediate receipt delivery.
+- Normal in-place installation (`sudo ./install.sh`); existing meshes, histories, trust, files and settings retained. No migration/reset required.
+
+Baseline SHA-256: `39935e4d611b6135215f89984c34a38c10d740779b263f5937f6d6b608f6dca5`. See docs/CHAT-PRIORITY-EXTENSION-v1.md and validation report.

@@ -1,0 +1,10 @@
+# Validation — TAK Map v1.5.0-i010
+Baseline: v1.5.0-i009 ZIP SHA-256 ba1eea68836236eb1c3851e80bf2a0077d9ceabbe8bba01ac71a574770cfd7eb. Original archive untouched.
+Specification: docs/TOKEN-MESH-CROSS-APP-FINAL-SPEC-v4.0-PLI20.md (exact supplied copy); receive-only server requirement.
+
+Passed in isolated fixtures:
+- 11 Python PLI tests: encrypted round trip, zero coordinates, thresholds and replay, source unavailable/off, 30+ minute simulated stationary heartbeats, receiver process/boot age, time uncertainty, malformed extension and incorrect key, independent scope/prefs/pause/leave, off-only wire counter, quota, actual local UDP background receiver without browser, counter-loss recovery guard, authorization (grouped cases within 11 tests).
+- i009 inherited Mesh suite 7 tests including real localhost TCP exchange, i007 properties 5, i008 journal/projection 1.
+- Browser Chromium mocked Leaflet/API fixture: scope fusion, safe labels, read-only details, invalid display, timed removal, reappearance and display preference. JS pure lifecycle/fusion assertions; JS syntax; Python compilation and effective dashboard import; installer shell syntax.
+
+Limitations: no deployed Linux install, actual GPS sender, live XTAK/Rig interoperability, full production browser, real OTS/Gateway source-fusion, 3D PLI display, long-term production load or full P01–P15 matrix. Cross-boot age cannot be proved with monotonic clock alone; cached positions hidden until refreshed. Native fusion uses exact explicit OTS EUD identity and tagged visible native layer; unconfirmed other sources are not merged. Explicit local clearing of a single peer is not implemented; scoped leave clears cache, per-account hide is supported. Full snapshot polling, no differential stream. Ordinary selective backup does not include new registry. Retained PLI is not a continuous track. Package is an implementation candidate for isolated acceptance, not Full v4 conformance. Existing application signing and Android packages untouched.

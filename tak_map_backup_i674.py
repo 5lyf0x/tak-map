@@ -6,6 +6,10 @@ password encrypted with scrypt + per-chunk AES-256-GCM.
 """
 from __future__ import annotations
 import base64
+import contextlib
+import ctypes
+import fcntl
+import uuid
 import datetime as dt
 import hashlib
 import io
@@ -39,7 +43,7 @@ SOURCES={
  'geofences':['tak_map_offline/geofences.json'],
  'adsb':['tak_map_offline/adsb_settings.json'],
  'gateway_data':['gateway_data_connection.json','client-certs','ots_connection.json','ots_trust','ots_user_credentials','ots_user_credentials.master','tak_client_identity.json','ots_enrollment_manifest_i586.json','ots_enrollment_manifest_i587.json','ots_enrollment_manifest_i588.json','ots_enrollment_manifest_i589.json'],
- 'mesh_sync':['token_mesh'],
+ 'mesh_sync':['token_mesh','token_mesh_v3'],
  'data_sync':['ots_user_credentials','ots_user_credentials.master','tak_client_identity.json','data_sync_snapshots_i568','data_sync_deleted_uid_fences_i563.json','data_sync_transport_authority_i584_hf2','mission_unlock_users_i572','mission_unlock_users_i575','mission_access_index_i591','tak_map_data_sync_associations_i635.json'],
  'local_data':['tak_map_offline/popup_edits.json','tak_map_imports'],
  'offline_maps':['tak_map_offline/offline_maps.json','tak_map_offline/packages','tak_map_offline/elevation','tak_map_offline/dem'],
@@ -87,7 +91,7 @@ def file_list(selected):
                     for name in dirs+files:check_path(root/name,DATA)
                     for name in files:
                         f=root/name
-                        if f.is_file() and not f.name.endswith(('-wal','-shm')) and not (cat=='local_data' and f==DATA/'tak_map_imports/imports.json'):
+                        if f.is_file() and not f.name.endswith(('-wal','-shm')) and not (cat=='mesh_sync' and (f.name.startswith(('.incoming-','.upload-')) or f.name.startswith('chat-accounts-i016.sqlite3') or f.name=='chat-protection-i016.key')) and not (cat=='local_data' and f==DATA/'tak_map_imports/imports.json'):
                             add(cat,f,'var/'+f.relative_to(DATA).as_posix())
         for path in EXTRA.get(cat,[]):
             if not path.exists():continue
@@ -228,10 +232,38 @@ def manifest_entry(z,name,data,category,target=None):
         h=hashlib.sha256(data);n=len(data);z.writestr(name,data)
     return dict({'name':name,'category':category,'size':n,'sha256':h.hexdigest()},**({'target':target} if target and target!=name else {}))
 
+def require_offline_mesh_backup():
+    if not (DATA/'token_mesh_v3').exists():return
+    _require_stopped()
+
+def _require_stopped():
+    try:
+        state=subprocess.run(['/usr/bin/systemctl','show','-p','ActiveState','--value','tak-map.service'],capture_output=True,text=True,timeout=10,check=True).stdout.strip()
+    except (OSError,subprocess.SubprocessError):state='unknown'
+    if state!='inactive':raise BackupError('Token Mesh v3 backup requires TAK Map stopped; use an offline full snapshot or root backup helper. Live selective backup cannot guarantee consistent credentials and payload references.')
+
+def verify_mesh_payload_archive(z,manifest):
+    # Validate every durable external payload reference against the streamed archive index.
+    paths={x.get('target',x['name']):x for x in manifest['files'] if x['category']=='mesh_sync'}
+    for path,entry in paths.items():
+        if not path.startswith('var/token_mesh_v3/') or not path.endswith('/journal.sqlite3'):continue
+        with tempfile.TemporaryDirectory(prefix='mesh-backup-check-') as work:
+            dbpath=Path(work)/'journal.sqlite3'
+            with z.open(entry['name']) as src,dbpath.open('wb') as dst:shutil.copyfileobj(src,dst,1024*1024)
+            with contextlib.closing(sqlite3.connect(dbpath.as_uri()+'?mode=ro',uri=True)) as db:
+                if db.execute('PRAGMA quick_check').fetchone()[0]!='ok':raise BackupError('Mesh journal integrity check failed')
+                if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='payload_files_i013'").fetchone():continue
+                for oid,payload,digest in db.execute('SELECT o.op_id,o.payload,o.payload_hash FROM ops o LEFT JOIN payload_files_i013 p ON p.op_id=o.op_id WHERE p.op_id IS NULL'):
+                    if hashlib.sha256(payload).hexdigest()!=digest:raise BackupError('Mesh backup corrupt inline payload')
+                for digest,size in db.execute('SELECT sha256,size FROM payload_files_i013'):
+                    file=paths.get(path.rsplit('/',1)[0]+'/payloads-i013/'+str(digest))
+                    if not file or file['size']!=size or file['sha256']!=digest:raise BackupError('Mesh backup missing or corrupt external payload')
+
 def create(req):
     cats=req.get('categories');pw=req.get('password');browser=req.get('browser') or {}
     if not isinstance(cats,list) or not cats or len(cats)!=len(set(cats)) or any(x not in CATEGORIES for x in cats):raise BackupError('Invalid backup selection')
     if not isinstance(browser,dict):raise BackupError('Invalid browser payload')
+    if 'mesh_sync' in cats:require_offline_mesh_backup()
     BACKUPS.mkdir(mode=0o750,parents=True,exist_ok=True)
     try:shutil.chown(BACKUPS,'takmap','takmap')
     except LookupError:pass
@@ -244,8 +276,10 @@ def create(req):
             for name,(cat,path,target) in file_list(cats).items():
                 if path.suffix in ('.sqlite3','.sqlite','.db'):
                     snapshot=Path(work)/('snapshot-'+secrets.token_hex(8)+'.sqlite3')
-                    with sqlite3.connect(f'file:{path}?mode=ro',uri=True,timeout=10) as source_db, sqlite3.connect(snapshot) as target_db:
+                    with contextlib.closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True,timeout=10)) as source_db, contextlib.closing(sqlite3.connect(snapshot)) as target_db:
                         source_db.backup(target_db)
+                        if cat=='mesh_sync' and path.name=='pli-i010.sqlite3':
+                            _redact_pli(target_db)
                     try:entries.append(manifest_entry(z,name,snapshot,cat,target))
                     finally:snapshot.unlink(missing_ok=True)
                 else:entries.append(manifest_entry(z,name,path,cat,target))
@@ -258,15 +292,113 @@ def create(req):
                     entries.append(manifest_entry(z,'browser/'+cat+'.json',raw,cat))
             for cat,lines in env_records(cats).items():
                 entries.append(manifest_entry(z,'environment/'+cat+'.txt',lines.encode(),cat))
-            manifest={'format':FORMAT,'source_version':'1.4.0-i674','created_utc':stamp,'categories':cats,'files':entries,
+            manifest={'format':FORMAT,'source_version':'1.5.0-i019','created_utc':stamp,'categories':cats,'files':entries,
                       'note':'Password and existing client/server trust are required for restore. Browser data is captured from the active browser.'}
             z.writestr('manifest.json',json.dumps(manifest,sort_keys=True,separators=(',',':')))
-        with zipfile.ZipFile(ziptmp) as z:validate_zip(z)
+        with zipfile.ZipFile(ziptmp) as z:
+            validated=validate_zip(z)
+            if 'mesh_sync' in cats:verify_mesh_payload_archive(z,validated)
         output=BACKUPS/filename
         encrypt(ziptmp,output,pw)
     try:shutil.chown(output,user='takmap',group='takmap')
     except (LookupError,PermissionError):pass
     return {'ok':True,'file':filename,'bytes':output.stat().st_size,'categories':cats,'files':len(entries)}
+
+def _redact_pli(db):
+    # Keep ordering evidence, never resurrect a previously withdrawn position.
+    db.execute('PRAGMA secure_delete=ON')
+    db.execute('UPDATE presence SET fix=NULL,tick=NULL,boot=NULL,process=NULL,uncertain=1')
+    db.commit();db.execute('VACUUM')
+
+def _fsync_directory(path):
+    fd=os.open(path,os.O_RDONLY|os.O_DIRECTORY)
+    try:os.fsync(fd)
+    finally:os.close(fd)
+
+def _exchange_directories(a,b):
+    # Linux atomic exchange: no interval in which the active root is missing.
+    libc=ctypes.CDLL(None,use_errno=True)
+    fn=getattr(libc,'renameat2',None)
+    if fn is None:raise BackupError('Atomic directory exchange unavailable on this host')
+    fn.argtypes=[ctypes.c_int,ctypes.c_char_p,ctypes.c_int,ctypes.c_char_p,ctypes.c_uint];fn.restype=ctypes.c_int
+    if fn(-100,os.fsencode(a),-100,os.fsencode(b),2)!=0:
+        raise OSError(ctypes.get_errno(),'Atomic Mesh directory exchange failed')
+
+def _check_mesh_root(stage,old):
+    from token_mesh_v3_i006 import canonical,parse_invite,invitation,MODEL
+    members=0
+    for folder in stage.iterdir():
+        if folder.name=='restore-origin-i019':continue
+        if not folder.is_dir():raise BackupError('Unexpected Mesh root entry')
+        mid=canonical(folder.name);journal=folder/'journal.sqlite3';secret=folder/'group-secret.json'
+        if not journal.is_file():raise BackupError('Missing Mesh journal')
+        with contextlib.closing(sqlite3.connect(journal)) as db:
+            if db.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise BackupError('Mesh journal integrity check failed')
+            if db.execute('SELECT 1 FROM heads h LEFT JOIN ops o ON h.op_id=o.op_id WHERE o.op_id IS NULL OR h.mission!=o.mission OR h.kind!=o.kind OR h.uid!=o.uid LIMIT 1').fetchone():raise BackupError('Invalid Mesh head reference')
+            if secret.exists():
+                members+=1;raw=json.loads(secret.read_text())
+                if raw.get('meshModel')!=MODEL:raise BackupError('Unsupported Mesh membership model')
+                g=parse_invite(invitation(raw))
+                if g['groupId']!=mid or not db.execute('SELECT 1 FROM missions WHERE mission=? AND key=?',(mid,g['key'])).fetchone():raise BackupError('Mesh key or Mission mismatch')
+                # Require explicit re-enable after restore; avoid replaying stale writes before review.
+                db.execute("INSERT OR REPLACE INTO settings(k,v) VALUES('meshSyncEnabled','0')");db.commit()
+        for f in folder.glob('*.sqlite3'):
+            with contextlib.closing(sqlite3.connect(f)) as db:
+                if db.execute('PRAGMA quick_check').fetchone()[0]!='ok':raise BackupError('Mesh database integrity check failed')
+        pli=folder/'pli-i010.sqlite3';prior=old/folder.name/'pli-i010.sqlite3'
+        if pli.exists():
+            with contextlib.closing(sqlite3.connect(pli)) as db:
+                if prior.is_file() and not prior.is_symlink():
+                    # Retain newer receiver watermarks from the same credential scope.
+                    oldsecret=old/folder.name/'group-secret.json'
+                    if secret.is_file() and oldsecret.is_file() and not oldsecret.is_symlink() and json.loads(secret.read_text())['key']==json.loads(oldsecret.read_text())['key']:
+                        with contextlib.closing(sqlite3.connect(prior.as_uri()+'?mode=ro',uri=True)) as src:
+                            for row in src.execute('SELECT uid,seq,digest,state,identity,sent FROM presence'):
+                                db.execute('INSERT INTO presence(uid,seq,digest,state,identity,sent,uncertain) VALUES(?,?,?,?,?,?,1) ON CONFLICT(uid) DO UPDATE SET seq=excluded.seq,digest=excluded.digest,state=excluded.state,identity=excluded.identity,sent=excluded.sent WHERE excluded.seq>presence.seq',row)
+                _redact_pli(db)
+    if members>16:raise BackupError('Too many Mesh memberships')
+    return members
+
+def restore_mesh_root(z,manifest,password):
+    # All v3 membership directories are replaced as one filesystem operation.
+    # Original tree remains protected (including local Chat keys) for manual recovery.
+    root=DATA/'token_mesh_v3';check_path(root,DATA)
+    if root.exists() and not root.is_dir():raise BackupError('Invalid Mesh root')
+    stage=DATA/('mesh-restore-archive-i019-'+secrets.token_hex(12));stage.mkdir(mode=0o700)
+    committed=False;count=0
+    try:
+        for entry in manifest['files']:
+            target=entry.get('target',entry['name']);prefix='var/token_mesh_v3/'
+            if entry['category']!='mesh_sync' or not target.startswith(prefix):continue
+            rel=PurePosixPath(target[len(prefix):]);dst=stage.joinpath(*rel.parts);check_path(dst,stage)
+            if dst.name.startswith(('chat-accounts-i016.sqlite3','chat-protection-i016.key','.incoming-','.upload-')):raise BackupError('Private Chat identity or temporary payload in ordinary backup')
+            if dst.name=='restore-origin-i019':continue
+            dst.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+            with z.open(entry['name']) as src,dst.open('xb') as out:
+                shutil.copyfileobj(src,out,1024*1024);out.flush();os.fsync(out.fileno())
+            os.chmod(dst,0o600);count+=1
+        if not count:raise BackupError('Backup has no current Mesh data')
+        _check_mesh_root(stage,root)
+        # An old backup cannot prove counters used after it was made. New local
+        # origin preserves memberships and old signed operations without seq reuse.
+        origin=stage/'restore-origin-i019';origin.write_text('takmap-'+str(uuid.uuid4()));os.chmod(origin,0o600)
+        for folder,dirs,files in os.walk(stage,topdown=False):
+            for f in files:
+                p=Path(folder)/f
+                with p.open('rb') as stream:os.fsync(stream.fileno())
+                try:shutil.chown(p,'takmap','takmap')
+                except LookupError:pass
+            try:shutil.chown(folder,'takmap','takmap')
+            except LookupError:pass
+            _fsync_directory(folder)
+        rollback=create({'categories':['mesh_sync'],'password':password,'browser':{}})['file'] if root.exists() else None
+        if root.exists():_exchange_directories(root,stage)
+        else:os.replace(stage,root)
+        committed=True;_fsync_directory(DATA)
+        return {'ok':True,'restored':['mesh_sync'],'files_restored':count,'rollback_file':rollback,'previous_tree':stage.name if stage.exists() else None,'browser':{},'message':'Mesh state restored with a fresh local origin. Prior state retained; review and enable memberships.'}
+    finally:
+        if not committed:shutil.rmtree(stage,ignore_errors=True)
+
 
 def inspect(req):
     filename=req.get('file')
@@ -276,7 +408,9 @@ def inspect(req):
     with tempfile.TemporaryDirectory(prefix='takmap-verify-',dir=BACKUPS) as work:
         clear=Path(work)/'clear.zip'
         decrypt(source,clear,req.get('password'))
-        with zipfile.ZipFile(clear) as z:manifest=validate_zip(z)
+        with zipfile.ZipFile(clear) as z:
+            manifest=validate_zip(z)
+            if 'mesh_sync' in manifest['categories']:verify_mesh_payload_archive(z,manifest)
     return {'ok':True,'categories':manifest['categories'],'created_utc':manifest['created_utc'],'source_version':manifest['source_version'],'files':len(manifest['files']),'size':source.stat().st_size}
 
 def _restore_imports(z,selected):
@@ -342,8 +476,16 @@ def restore(req):
         with zipfile.ZipFile(clear) as z:
             manifest=validate_zip(z)
             if any(c not in manifest['categories'] for c in selected):raise BackupError('Selected category absent from backup')
+            v3='mesh_sync' in selected and ((DATA/'token_mesh_v3').exists() or any(x.get('target',x['name']).startswith('var/token_mesh_v3/') for x in manifest['files']))
+            if v3:
+                if selected!=['mesh_sync']:raise BackupError('Restore Mesh Sync separately from other categories')
+                verify_mesh_payload_archive(z,manifest)
             if req.get('preview_only') is True:
                 return {'ok':True,'preview':True,'categories':selected,'file_count':sum(x['category'] in selected for x in manifest['files'])}
+            if v3:
+                if not req.get('allow_sync_replace') or req.get('sync_confirmation')!='REPLACE SYNC JOURNALS':raise BackupError('Explicit offline Mesh restore confirmation required')
+                _require_stopped()
+                return restore_mesh_root(z,manifest,pw)
             changes={}
             for entry in manifest['files']:
                 if entry['category'] not in selected:continue
@@ -423,13 +565,19 @@ def archive_browser(req):
 def schedule_restore(req):
     """Preverify then restore after stopping the TAK Map service (no live journal swap)."""
     selected=req.get('categories')
+    is_backup=req.get('maintenance_action')=='backup'
     if not isinstance(selected,list) or not any(c in selected for c in ('mesh_sync','data_sync')):
         raise BackupError('Offline restore is reserved for Mesh/Data Sync journals')
-    if req.get('sync_confirmation')!='REPLACE SYNC JOURNALS':
-        raise BackupError('Explicit Mesh/Data Sync journal replacement confirmation required')
-    # This ensures wrong password, invalid categories and corrupt archive never stop the service.
-    peek=dict(req,preview_only=True,confirm='RESTORE')
-    restore(peek)
+    if is_backup:
+        if req.get('sync_confirmation')!='PAUSE FOR BACKUP' or 'mesh_sync' not in selected:raise BackupError('Confirm maintenance backup')
+        if len(set(selected))!=len(selected) or any(c not in CATEGORIES for c in selected):raise BackupError('Invalid backup selection')
+        derive(req.get('password'),secrets.token_bytes(16))
+        BACKUPS.mkdir(mode=0o750,parents=True,exist_ok=True)
+    else:
+        if req.get('sync_confirmation')!='REPLACE SYNC JOURNALS':raise BackupError('Explicit Mesh/Data Sync journal replacement confirmation required')
+        # Verify before stopping the service.
+        peek=dict(req,preview_only=True,confirm='RESTORE')
+        restore(peek)
     jobid=secrets.token_hex(12)
     read_token=secrets.token_hex(32)
     access=BACKUPS/('restore-access-'+jobid+'.json')
@@ -452,7 +600,7 @@ def schedule_restore(req):
         shutil.rmtree(jobdir,ignore_errors=True)
         access.unlink(missing_ok=True)
         raise BackupError('Could not schedule maintenance restore: '+proc.stderr.decode(errors='replace')[:160])
-    return {'ok':True,'scheduled':True,'job':jobid,'read_token':read_token,'message':'A guarded maintenance restore is scheduled. TAK Map will restart automatically; stay on this page to see the result.'}
+    return {'ok':True,'scheduled':True,'job':jobid,'read_token':read_token,'message':'Maintenance operation scheduled. TAK Map will restart automatically.'}
 
 def restore_job(directory):
     """Systemd transient unit executes after web response has completed."""
@@ -466,22 +614,27 @@ def restore_job(directory):
     status=BACKUPS/('restore-job-'+jobid+'.json')
     BACKUPS.mkdir(parents=True,exist_ok=True)
     stopped=False
+    lockfd=os.open('/run/tak-map-backup-i674/maintenance.lock',os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
     try:
+        fcntl.flock(lockfd,fcntl.LOCK_EX|fcntl.LOCK_NB)
         subprocess.run(['/usr/bin/systemctl','stop','tak-map.service'],timeout=50,check=True)
         stopped=True
-        result=restore(req)
-        # Only after the service has stopped. Files are committed, and startup
-        # reloads journal identity and saved configuration.
-        answer={'ok':True,'job':jobid,'restored':result['restored'],
-                'files_restored':result['files_restored'],'rollback_file':result.get('rollback_file'),
-                'message':'Server restore completed; apply returned browser snapshot.'}
+        if req.get('maintenance_action')=='backup':
+            result=create(req);answer=dict(result,job=jobid)
+        else:
+            result=restore(req)
+            answer={'ok':True,'job':jobid,'restored':result['restored'],
+                    'files_restored':result['files_restored'],'rollback_file':result.get('rollback_file'),
+                    'previous_tree':result.get('previous_tree'),'message':result.get('message','Server restore completed.')}
     except Exception as exc:
         answer={'ok':False,'job':jobid,'error':str(exc)[:300]}
     finally:
-        try:
-            subprocess.run(['/usr/bin/systemctl','start','tak-map.service'],timeout=90,check=True)
-        except Exception as exc:
-            answer={'ok':False,'job':jobid,'error':'Restore attempted, but TAK Map restart failed: '+str(exc)[:200]}
+        if stopped:
+            try:
+                subprocess.run(['/usr/bin/systemctl','start','tak-map.service'],timeout=90,check=True)
+            except Exception as exc:
+                answer={'ok':False,'job':jobid,'error':'Maintenance attempted, but TAK Map restart failed: '+str(exc)[:200]}
+        os.close(lockfd)
         fd,tmp=tempfile.mkstemp(prefix='.i674-status-',dir=BACKUPS)
         with os.fdopen(fd,'w') as f:json.dump(answer,f)
         os.chmod(tmp,0o600)

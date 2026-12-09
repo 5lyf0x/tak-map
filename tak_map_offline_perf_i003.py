@@ -50,7 +50,8 @@ class OfflineTileStore:
     A connection is checked out by at most one worker; check_same_thread=False
     is only used with exclusive checkout, not concurrent SQLite cursor access.
     """
-    def __init__(self, max_per_map=3, max_global=12, idle_seconds=35, wait_seconds=2):
+    def __init__(self, max_per_map=3, max_global=12, idle_seconds=35, wait_seconds=2, immutable=False):
+        self.immutable=bool(immutable)
         self.max_per_map = max(1, min(8, int(max_per_map)))
         self.max_global = max(self.max_per_map, min(32, int(max_global)))
         self.idle_seconds = max(5, int(idle_seconds))
@@ -176,10 +177,11 @@ class OfflineTileStore:
                     self.counters['pool_timeouts']+=1
                     raise TimeoutError('Offline tile database is busy')
                 self.cond.wait(min(.08,remaining))
-        uri='file:'+quote(key[1],safe='/')+'?mode=ro'
+        uri='file:'+quote(key[1],safe='/')+'?mode=ro'+('&immutable=1' if self.immutable else '')
         try:
             conn=sqlite3.connect(uri,uri=True,timeout=.45,check_same_thread=False)
             conn.execute('PRAGMA query_only=ON')
+            if self.immutable:conn.execute('PRAGMA trusted_schema=OFF')
         except Exception:
             with self.cond:
                 pool.busy-=1;self.open_count-=1

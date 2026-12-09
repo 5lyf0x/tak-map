@@ -46,7 +46,7 @@ function createModal(){if($('takGatewayConfigModalI645'))return;styles();const o
  overlay.innerHTML=`<div class="gwc-dialog" role="dialog" aria-modal="true" aria-labelledby="gwcTitleI645" tabindex="-1">
  <div class="gwc-heading"><h2 id="gwcTitleI645">Configure TAK Gateway</h2><button type="button" id="gwcCloseI645" class="gwc-close" aria-label="Close configuration">×</button></div>
  <form id="gwcFormI645" autocomplete="off"><p>Configure the server-side Gateway Data connection. These settings do not change Replay or TAK Gateway security policy.</p>
- <div class="gwc-grid"><label class="gwc-wide">Gateway IP address or hostname<input id="gwcHostI645" required placeholder="10.10.10.101" maxlength="253" spellcheck="false"></label>
+ <div class="gwc-grid"><label class="gwc-wide">Gateway IP address or hostname<input id="gwcHostI645" required placeholder="Enter server address" maxlength="253" spellcheck="false"></label>
  <label>Protocol<select id="gwcProtocolI645"><option value="http">HTTP (trusted LAN / VPN)</option><option value="https">HTTPS</option></select></label>
  <label>Port<input id="gwcPortI645" required type="number" min="1" max="65535" step="1" value="8090"></label>
  <label class="gwc-wide">Client authentication<select id="gwcAuthI645"><option value="none">No client certificate</option><option value="auto">Automatic — use existing certificate when present</option><option value="certificate">Require client certificate</option></select></label></div>

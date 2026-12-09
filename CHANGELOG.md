@@ -1,3 +1,275 @@
+## 1.5.0-i053 — User Settings dropdown click targets (candidate)
+
+- Keep setting text accessible without forwarding clicks to native select controls.
+- Cover all five tabs with pointer and keyboard regression testing.
+
+## 1.5.0-i052 — administrator Split Panel (candidate)
+
+- Adopt approved Design 05, with live account details, identity and Sentinel Hub controls.
+- Rename Configure Server and User Settings; preserve permissions and actions.
+
+## 1.5.0-i051 — USB offline maps and permanent importer (candidate)
+
+- Discover verified XTAK-VEIL-MAPS v1 and loose raster MBTiles on USB.
+- Temporary USB basemaps with disconnect removal and read-only access.
+- Staged server-side imports, progress, cancellation, checksum and duplicate handling.
+- See RELEASE_NOTES_I051.md and VALIDATION_I051.md for scope and limitations.
+
+## 1.5.0-i050 — Elevation Analysis, slope legend and viewport containment (candidate)
+
+See RELEASE_NOTES_I050.md.
+
+## 1.5.0-i049 — Terrain Analysis and native Range Rings (candidate)
+
+- Six analysis modes, offline elevation profile, slope and RF budget.
+- Native Range Rings saved as a single Local Data and Mesh AREA object.
+- RF model identities are catalog-sourced; individual specifications remain incomplete.
+
+## 1.5.0-i047 — Smooth zoom and point symbol corrections
+
+- Native animated single-step zoom and sequential wheel transitions.
+- Standard Local Data point creation for all Terrain Overlook modes.
+- Canonical symbol edit/readback and immediate map/details refresh; retain retry idempotence.
+
+## 1.5.0-i046 — Terrain Overlook and scroll wheel zoom
+
+- Account-specific Single Step / Variable wheel zoom.
+- Shared toolbar tooltip and direct map/list shape selection.
+- Line of Sight mode with mandatory search shape, multiple altitude-aware targets and constrained estimated viewshed optimization.
+
+## 1.5.0-i045 — Personal User Settings
+
+- Add a themed five-tab Settings modal in the authenticated user menu.
+- Centralize measurement display and point editor defaults without rewriting canonical object data.
+- Add account-scoped atomic persistence, revision protection, map preferences, drawing defaults, chat preferences and browser-scoped window geometry.
+- See RELEASE_NOTES_I045.md and VALIDATION_I045.md for coverage and limitations.
+
+## 1.5.0-i044 — Point properties and import provenance
+
+- Compact altitude, unit and status fields with readable full status labels.
+- Preserve available source/import paths and user remarks.
+
+## 1.5.0-i043 — Deployment, geometry, altitude and shape color selection
+
+- Deploy and verify the drawing gesture runtime; prevent native image dragging during shape drawing.
+- Commit Local Data shape geometry to the canonical catalog and independently verify readback.
+- Terrain Overlook Viewshed lists covered saved points using altitude-aware terrain line of sight. Empty altitude means ground.
+- Add altitude editing and display for Local Data and Token Mesh points; use the shared themed color picker in all shape/route properties dialogs.
+- Preserve existing application state and Mesh memberships. See RELEASE_NOTES_I043.md and VALIDATION_I043.md.
+
+## 1.5.0-i042 — Centered point editor relocation
+
+- Add Move Point to the existing centered native point dialog, using a temporary draggable map preview and existing explicit save path.
+
+## 1.5.0-i041 — Terrain Overlook and drawing feedback
+
+- Terrain Overlook has Peaks and Viewshed modes; old slope/radius controls are removed from the pane. Peaks uses native-spacing, batched connected summit detection, descending elevation ranking and geodesic separation.
+- Viewshed estimates the best location among progressively refined candidates inside or along the selected shape, with terrain-only visibility, observer height, full 1–25 mile distance choices, coverage/accuracy disclosure, temporary overlay and point saving.
+- Prevent selection during map panning; show live circle radius in the Circle Properties unit preference; render polygon vertices and connecting/preview lines; discard canceled shape drafts and resolve legacy save dialogs without saving incomplete geometry.
+- Preserve existing data, settings, Mesh protocol, standalone Viewshed and standing regression tests. See RELEASE_NOTES_I041.md and VALIDATION_I041.md.
+
+## 1.5.0-i040 — Drawing gesture ownership
+
+- Capture drag-based drawing gestures before existing marker, map or camera drag handlers. Snap the initial anchor to an existing marker’s geographic coordinates.
+- Preserve the completed shape preview and its center/radius through pointer release, including release outside the map; clear or restore temporary geometry on cancel.
+- Retain the existing freehand completion workflow and polygon click workflow. Keep previews noninteractive.
+- Use the existing geodesic geometry functions and exact saved circle radius; remove legacy screen-pixel endpoint adjustment. Provide a separate temporary terrain preview in 3D.
+- Add Chromium pointer-gesture tests and an opt-in real Leaflet engine regression; retain the standing i039 test suite.
+- See RELEASE_NOTES_I040.md and VALIDATION_I040.md.
+
+## 1.5.0-i039 — Object selection, circle properties and chat window
+
+- Contextual chooser for intersecting visible objects, deduplicated by identity; preserve active tool priority and map position.
+- Editable circle radius with compact live measurements, synchronized units, temporary preview and native geometry persistence.
+- Keep floating Chat within the map viewport; drag from header or blank footer.
+- Add browser and native persistence regressions; retain mandatory Icon Registry and Terrain Overlook coverage.
+- See RELEASE_NOTES_I039.md and VALIDATION_I039.md.
+
+## 1.5.0-i038 — Terrain Overlook and distinct Terrain Mode icon
+
+- Replace the fixed area-sample and neighborhood-operation limits with overlapping, memory-bounded row bands; reuse halo samples and merge connected qualifying regions across seams. Rank globally and return up to five geographically separated results.
+- Remove the summit-only test and prominence gate: gently sloping elevated terrain, shoulders and ridges are eligible under the selected maximum slope. Keep source boundaries, shape containment and NoData checks.
+- Preview resolution-driven effective radius, display progress and elapsed time, and report rejection reasons. Use a complete 3×3 independent-sample neighborhood at minimum.
+- Apply the approved raised-relief Terrain Mode icon. Retain i037 click priority, saving and Icon Registry tests.
+- See RELEASE_NOTES_I038.md and VALIDATION_I038.md for limits and validation.
+
+## 1.5.0-i037 — Terrain Overlook and map interaction fixes
+
+- Terrain Overlook identifies up to five distinct, flat high-elevation results within existing enclosed Local Data and Token Mesh shapes. Supports NDM, imported elevation, then streamed terrain; uses bounded resolution-aware analysis and explicit coverage/accuracy warnings.
+- Compact movable results window, temporary ranked markers, selection without automatic centering, and named Local Data saves using the existing Mountain registry icon. Retry-safe save identity.
+- Active map tools take priority over object selection in shape-covered areas. Restore selection when the tool ends.
+- Prevent legacy icon-grid layout writers from overriding the registry, with Chromium geometry regression tests.
+- See RELEASE_NOTES_I037.md and VALIDATION_I037.md for implementation and validation boundaries.
+
+## 1.5.0-i036 — canonical map projection and relay maintenance
+
+- Consolidate local and Token Mesh drawings by object type and persistent UID in 2D and 3D; preserve underlying records and per-Mesh scopes.
+- Bounded expired Chat relay payload reclamation with retained local history, receipt facts, callsign metadata and replay protection.
+- Optional authenticated recipient join-boundary filtering for upgraded peers.
+- See RELEASE_NOTES_I036.md for validation and compatibility limits.
+
+## 1.5.0-i035 — Chat retention source candidate
+
+TAK Map i035: retention metadata migration/backfill, persistent per-membership join cutoff, relay eligibility, receipt expiration, new-history admission filter, fair priority rotation, and unchanged local history. Legacy membership without a trustworthy recorded join time uses first policy initialization time; already projected history is retained, but old unprojected messages from that membership may be rejected. TAK Map has no integrated XTAK Chat attachment transport; ordinary FILE unchanged. Existing scoped read API and UI retained.
+Validation: final focused pytest suite 8 passed, including signed 30-day exact boundary for group/private messages, parent receipt expiry, join cutoff, persistent rollback fence, local history, priority rotation and original i032/i033/i034 checks. Python syntax passed before final tests. Existing fixed historical timestamp ordering fixture adjusted to current relative time, retaining rollback cases. Map/Java actual signed exchange test passed before final fair-rotation edits; earlier tests exercise signed messages and receipts. Full browser and device regressions not run for this candidate.
+
+# TAK Map v1.5.0-i034
+
+- Standalone floating Chat panel, collapsed by default, draggable header and vertical top-edge resize.
+- Callsign-only Mesh EUD labels in 2D and 3D.
+- Scope and visibility validation for read acknowledgments; retired unscoped read HTTP route.
+
+# TAK Map v1.5.0-i033
+- Fix missing single-flight refresh guard, coalesce overlapping refresh requests, reject stale scope responses, isolate older status requests and preserve confirmed local reads against older responses. Keep 500 ms foreground refresh; no full push API.
+- Display optimistic outgoing rows immediately; FIFO durable admission per local identity in a browser, retaining the exact request UUID on retry. Ambiguous or failed requests block later admissions until retried or reconciled. 30-second request timeout leaves recoverable pending content. No cross-tab ordering guarantee or durable browser-only queue.
+- History and cursor order use the signed sender sequence with a prefix-max timestamp projection. Historical timestamps remain unchanged. Render merges signed and optimistic records in consistent order. Late arrivals in loaded history are sorted; unseen late records outside loaded pages still require loading/reopening the relevant history.
+- Read receipts require 300 ms continuous visibility of the actual text region sampled by animation frames, active tab/window, matching conversation, unclipped hit-test point and no open modal. This is a display/visibility heuristic, not proof of human attention; valid receipts from another active authorized session are still possible. Server delivery acknowledgment remains independent of display. Add message/receipt signer IDs to diagnostics, without content or private keys. Keep existing automatic read preference and durable read intent.
+- Oldest-first priority scheduling with dependency-aware receipt preference and bounded recovery. Existing priority exchange and ordinary fallback retained.
+
+Baseline: tak-map-v1.5.0-i032.zip; SHA-256 `256bab347e2a42c5b57852b5f2c94b3d43e351ce81ae21d7027ea922f419bc5c`. See docs/CHAT-ORDER-AND-READ-I033.md.
+
+---
+
+# TAK Map v1.5.0-i032
+- Enter and Send display an optimistic Pending row and clear/focus the composer before the asynchronous request resolves. Requests retain a scoped UUID; durable admission records it transactionally, fast history echoes it, and matching server rows replace the temporary row. Retry uses the original UUID. Pending browser-only submissions are in memory until server admission; reloading before acceptance can lose an unadmitted draft. Server-admitted messages and receipt intents are durable across restart.
+- Fast chat snapshots at 500ms while visible, slower membership polling, asynchronous older-page status refresh, keyed DOM row reuse. This is a targeted polling implementation, not a server delta/push API. Existing auto-read visibility, read preferences, trust and room per-recipient counts retained.
+- Background account maintenance/wake on send/read, independent bounded authenticated priority Chat exchange, per-peer acknowledgement and ordinary fallback. Local admission and exchange timing debug logs, without message contents. Existing locks can still introduce latency under load; no guarantee of immediate receipt delivery.
+- Normal in-place installation (`sudo ./install.sh`); existing meshes, histories, trust, files and settings retained. No migration/reset required.
+
+Baseline SHA-256: `39935e4d611b6135215f89984c34a38c10d740779b263f5937f6d6b608f6dca5`. See docs/CHAT-PRIORITY-EXTENSION-v1.md and validation report.
+
+---
+
+# TAK Map v1.5.0-i031
+- Update the recipient directory from the latest authenticated text or callsign record by sender sequence. Preserve historical message headers, trust, conversation IDs, receipts, history and membership.
+- Sign and queue metadata automatically on authenticated account identity changes (existing active chat memberships), and reconcile the current name on Chat view/send; persist pending metadata independently of history. No user message required. Existing paused/inactive memberships reconcile on subsequent active chat use.
+- Negotiate optional callsign records with updated peers, excluding them from legacy inventories. Preserve i030 verification/read receipts and i029 canonical framing. Standard `sudo ./install.sh` upgrade.
+
+Baseline SHA-256: `380a834b3bbdf05d308c361032d0361ce6303fadb3a39e84097ae290250364a7`.
+See docs/CHAT-CALLSIGN-EXTENSION-v1.md and validation report.
+
+---
+
+# TAK Map 1.5.0-i030 — Chat verification and automatic read receipts
+
+Baseline: exact i029 SHA-256 `f258814a6e83ca75eb64d35db07bacc782e544d26299c25cf7b6c83d99a2f98c`.
+
+- Chat Settings displays the local identity's eight-character verification code, copy action, full fingerprint and QR. Contact verification uses a TAK Map-styled modal, not browser prompt/confirm. Compare independently before confirming; confirmation checks the current mesh, local identity, selected endpoint and exact full fingerprint. Blocked contacts cannot be verified without explicit unblocking. Existing trust pins remain unchanged.
+- Both clients display RFC 4648 Base32 of the first five raw bytes of the existing mesh-specific SHA-256 fingerprint, formatted XXXX-XXXX, with no padding. The 40-bit display is only a comparison aid; the complete fingerprint remains the stored trust identity. Full fingerprint comparison or a full-fingerprint QR provides stronger assurance. QR payload: `TMS-FP1:` followed by the full lowercase 64-hex fingerprint. QR display uses the existing Python qrcode dependency; QR image import is offered where the browser supports BarcodeDetector. Explicit confirmation is still required.
+- Automatically acknowledge visible incoming messages in the active, selected conversation when the browser has focus, the document is visible, the Chat window is expanded, and no modal obscures it. Remove Mark Read. Read receipts disabled still allows local read state, without generating a retroactive receipt if later enabled. Persist receipt intent for enabled reads until the signed receipt is durably recorded; retain delivery semantics and account/conversation scope.
+- Add persisted Failed state on definitive local relay rejection, with exact-record retry. Temporary unavailability remains Pending; retry does not create a new message ID. A permanent rejection can still fail after retry. Preserve individual delivery/read counts and group Sent with actual per-recipient counts, not a false all-members Read. No change to the signed record formats or wire protocol.
+- Preserve the i029 canonical encrypted Chat framing, Clear History, top-edge resize, account data, memberships and installation procedure. TAK Rig is not modified.
+
+Validation boundaries: see VALIDATION_I030.md. Actual deployment and Android field interoperability, QR image import on real browsers/devices, and all-peer conformance remain unverified. The inherited FILE reconciliation test failure remains open; no FILE implementation was changed. Standard upgrade from a fresh source extraction: `sudo ./install.sh`.
+
+---
+
+# TAK Map 1.5.0-i029 — Chat wire compatibility and window controls
+
+Baseline: exact i028 SHA-256 `26124b523cd27f2a88b0933e74b98172982139e4b2ddf01dffc49aabfed2155b`.
+
+- Fix an actual cross-app framing mismatch: XTAK D5.20 `SecureChannel.receiveChat()` passes decrypted bytes to `MeshChatRecord.parse`, which rejects noncanonical JSON. i028 `Channel.send` emitted insertion-order JSON; the new chat-specific send path uses the existing Profile 1 canonical serializer before encryption. Existing XTP3 counters, authentication, limits, and non-chat framing are unchanged. The same change applies to all outgoing CHAT_* messages in both roles. No new wire capability or protocol version. Preserve bounded replay and existing periodic retry; validate that CHAT_MISSING cannot be acknowledged as stored. Log peer, role, frame stage and exception type for incomplete exchanges without logging message content.
+- Chat window now presents Token Mesh only, with Mission and ALL MEMBERS / individual announced endpoint selectors; the conventional server API is retained, but its switch and polling are removed from this widget. Settings gear is in the header; Send remains bottom-left, Read receipts bottom-right. Enter sends; Shift+Enter inserts a newline. Existing account and trust controls retained.
+- Clear History is a deep-red settings action with local-only confirmation. Scope is the selected conversation and authenticated account. Existing history rows remain hidden; a durable known-record-ID table also suppresses messages already present in the relay but not yet visible (including a private message pending key verification). New arrivals remain visible even with older sender timestamps. No remote deletion, relay deletion, identity reset, or membership change. Delivery receipts remain independent of history visibility; read receipts are not created for hidden messages. Historical records may remain in local protected storage for reconciliation.
+- Replace native corner resizing with a full-width top-edge pointer handle and vertical cursor, mouse/touch pointer capture, keyboard up/down adjustments, fixed bottom/width, and persisted height and collapse/restore. The message area flexes, while header and compose controls remain in place. Reject stale in-flight history responses after a clear or selection change.
+- Advance release VERSION, effective config, footer, login and chat cache key to i029. Standard upgrade from a fresh source extraction with `sudo ./install.sh`. Existing data and rollback source package remain intact.
+
+Validation boundaries: the canonical mismatch is directly established by comparing the actual source implementations; tests reproduce the rejection on decrypted i028-format bytes and accept i029 frames against a strict-peer simulator, including both exchange roles. This is not an installed Android/Java XTP3 integration test, so the field EOF resolution and exact delivery on the operator's network are not yet verified. Existing XTAK consumer participation lease must remain active. The unrelated NDM registration and Local Data recursion issues, attachment extension and full cross-app acceptance matrix remain outside this revision. No claim of complete v6 conformance. No device build or APK included.
+
+---
+
+# tak-map-v1.5.0-i028
+
+TAK Map i028 — Chat interoperability source release
+Implemented: compact side-by-side Mission > ALL MEMBERS/callsign selectors; removed redundant conversation tabs, preserved conventional chat switching, floating window, send/read controls and account isolation. Existing group conversation ID m:<mesh UUID> unchanged. Bounded per-peer/page known-record acknowledgment replay; same-instance discovery chat hint retention when PLI HELLO omits hint; scoped phase error reporting, existing periodic retry. No new wire messages. Preserved existing geometry, FILE and PLI paths.
+Tests: 8 relay/actual Python Mission tests, 4 account tests, 1 Chromium mocked API layout/history test, 2 geometry tests. Actual XTAK D5.20 Java relay/store vs updated Map Python phase over desktop loopback frame adapter passed both roles, group/private ciphertext/receipt durability and idempotent local replay. Rig vc308 Java relay/store also passed both roles in separate fixture (see Rig report). Node syntax and installer syntax passed. These are not full cross-app XTP3 sessions or physical-device results; live reason for the reported missing message not established. No XTAK changes. XTAK provider Chat availability depends on its existing consumer participation lease; verify active Mesh Chat provider during field test.
+Outstanding: XTAK 2 GiB Chat attachment extension (not advertised), all-six full authenticated cross-app live tests, full CSS01–CSS22, complete per-peer work/recovery audit and other inherited outstanding issues. No claim of complete v6 compliance.
+
+
+# TAK Map 1.5.0-i026
+- Separate TCP authentication from reconciliation reservations, remove preferred-UID initiation gating, isolate incoming handshake, reconciliation and FILE serving capacity. Coalesce redundant dialing and use jittered BUSY retries. Keep a single post-authentication reconciliation lease per Mesh/peer and preserve v6 frames.
+- Recognize FIS-B Weather by fixed name even offline; persist authenticated publisher recognition even in a mixed journal. Suppress local publication and shared deletion, outbound weather operations, FILE serving, and ordinary PLI/chat paths. Preserve existing history, membership and credentials.
+- Mesh header Sync toggle; OBJECTS inventory with ALL/POINTS/SHAPES/FILES, locate, independent download, scoped deletion. Local-only deletion hides inventory entries persistently; browser downloads outside the app and verified journal bytes are not physically deleted.
+- Shared Object Details 14px semibold single-line action buttons. Object Properties compact stroke/fill swatches, opacity/thickness on one row, line style below; omit irrelevant fill controls. Preserve existing point-specific editing and geometry.
+- Include the v6 Connection and Session Standard in docs.
+
+Limitations: initial timeout root cause unconfirmed; this is a partial implementation of the companion standard, not complete conformance. Full watchdog, end-to-end collision/failover/multi-peer and transfer-concurrency acceptance matrix remain unverified. Local Data serialization recursion root cause remains open. Full SQLite lifecycle, native editor and deletion audits not completed. No installed service or live cross-app validation; no throughput guarantee.
+
+# TAK Map 1.5.0-i025
+- Automatically classify clean memberships as receive-only weather when the authenticated VEIL r93 publisher UUID is recognized in TCP PING/PONG. Preserve the setting on restart and do not convert mixed journals containing foreign objects; prevent outgoing operations, catalog and Chat exchanges specifically to VEIL weather peers even in a mixed membership. Recognition uses group-authenticated identity, not a separate publisher certificate.
+- Remove manual Weather Mode API and buttons, remove Weather Layers button from Token Mesh pane, move per-Mesh FIS-B layer settings into existing Weather Overlays panel, hide FILE and PLI controls for read-only memberships.
+- Keep canonical login version and installer EUD verification current. Add available size to file deletion confirmation; avoid unnecessary native revision on no-op save and ensure offline MBTiles connection closes when final commit fails.
+- Preserve field-tested metadata-only FILE synchronization and selected retrieval, v6 protocol and prior user data. No comprehensive per-peer protection, EUD correlation or migration changes.
+
+# TAK Map 1.5.0-i024
+- Login version read from installed VERSION; centered at bottom of identity panel, 12px, 16px bottom margin. Runtime version/cache-busting values advanced.
+- Negotiated fileCatalog:1 mode; FILE metadata catalog persists separately from verified journal, with separate inventory high-water and no advancement of verified checkpoints during catalog sessions. FILE_GET retrieves selected contents, verified before browser response. Mixed native objects continue to synchronize across deferred FILE gaps.
+- Modern peers without catalog support reject FILE-bearing reconciliation rather than accept automatic FILE contents. Update both applications; older peers may not finish mixed-object sync. Weather-only Meshes do not negotiate catalog mode.
+- Restrict outgoing weather publisher operations and checkpoint scope; targeted SQLite connection cleanup. Retain existing native editor geometry/style synchronization and improve deletion type/name labels in the shared object/sidebar paths.
+- Preserve i023 installed EUD icon verification and existing user data; no re-enrollment, legacy migration, cross-source EUD correlation or comprehensive resource protection.
+
+Limitations: not exhaustive application-wide SQLite lifecycle, publisher role, native editor or deletion modal coverage. Catalog-mode peer delivery receipt/status bookkeeping remains limited; metadata receipt is not payload verification. Browser-selected FILE retrieval stages a verified temporary file; it does not add remote payload to verified journal. No measured 100 MB/s guarantee. Live Map/Rig Android, VEIL interoperability, real login rendering and installed HTTP tests not run in this environment.
+
+# TAK Map 1.5.0-i023
+- Fix installation of all 45 original VEIL EUD PNGs. Installer compares installed bytes and checks HTTP response bytes for all icons; Mesh 2D marker fallback added.
+- Negotiate authenticated FILE_GET capability on a separate encrypted connection. Serve exact retained FILE revisions with existing v6 chunk framing, without SUMMARY, checkpoint or journal changes. No new credentials or membership migration.
+- Filter outgoing foreign-origin journal summaries, operations and checkpoint watermarks when synchronizing receive-only weather membership with a VEIL weather publisher.
+- Close database connections on setup failures in Mesh Chat/PLI; release database connection before streaming external payload files. Preserve existing transaction semantics.
+- Extend native local editor delta to handle route link metadata, shape nodes, point coordinate attributes and preserve nested shape styles; publish validated saved shape overlays instead of stale catalog geometry.
+
+Limitations: full installed-server EUD HTTP and all editor paths not field-tested; fallback added for Mesh 2D only. Publisher filtering tested in fixture; live VEIL interoperability not established. SQLite work is targeted, not exhaustive application-wide lifecycle auditing. No EUD identity correlation or comprehensive per-peer protection added. Ordinary v6 reconciliation still transfers FILE payloads automatically; separate FILE_GET retrieves a committed retained revision, not an independent metadata-only inventory. No change to frozen v6 core frame sequence for older peers.
+
+# TAK Map 1.5.0-i022
+- Shape-specific geometry editing: circle single radius handle and fixed center; square equal-side corner constraints; rectangle orthogonal corner constraints; ellipse axis handles; polygon/freeform vertex handles. Detect local drawing shape metadata and recover circle/ellipse dimensions from available geometry.
+- Chat: Send left, settings dialog, right-aligned Read receipts checkbox; Enter sends and Shift+Enter inserts newline; resizable window and layout preferences through existing account API.
+- Original VEIL EUD assets: 45 byte-identical PNGs, 15 color variants, current/stale/invalid mapping for remote Mesh and conventional markers; 2D and terrain/3D paths. Existing own-position marker retained.
+- Retain i021 button spacing, deletion scopes, GeoChat integration and Mesh transport features.
+
+Limitations: full editor-to-publisher synchronization coverage, exact rotated ellipse roundtrip, native/gateway EUD identity correlation, 3D field rendering, comprehensive per-peer protections, publisher-only reconciliation, SQLite lifecycle and normative cross-app v6 conformance not completed or independently verified. Existing square identity may be inferred from equal sides when explicit metadata is absent. No protocol changes. Account layout persistence and map rendering require installed-server verification.
+
+## 1.5.0-i021
+- Standardized Object Details actions and margins; scoped deletion, integrated GeoChat, stroke alpha preservation and peer admission limits.
+
+## 1.5.0-i019
+- Protected full Mesh restore, identity recovery, snapshot-safe journal compaction, Chat limits and authorization, conventional GeoChat, native editor propagation, Cesium Mesh and NDM terrain, and FIS-B presentation. See release notes for implementation boundaries.
+
+## 1.5.0-i015 — partial laboratory candidate
+- Experimental opt-in Chat Profile 1 durable relay with negotiated encrypted exchange, bounded inventories and fork quarantine.
+- Shared filesystem reservations for upload/receive staging, bounded outbound work, rotating membership dispatch and encrypted-frame deadlines.
+- Revalidated FILE streaming, PLI, VEIL r93 and focused Mesh regressions. Account Chat and automated restore remain incomplete.
+
+## 1.5.0-i014 — partial laboratory candidate
+- Bounded outbound Mesh FILE publication, scoped retry and browser controls.
+- All nine VEIL r93 weather categories recognized; per-product local overlay controls.
+- Offline encrypted backup includes v3 journal and referenced external payloads; unsafe selective restore blocked.
+- Chat Profile 1 codec primitives only; no runtime chat advertisement.
+
+## 1.5.0-i012
+
+- Restore native point icon sizes; scope enlarged map symbols to Mesh MIL-STD-2525C.
+- Simplify Mesh details, add coordinate copy and scoped deletion, color swatches and whole-meter elevation; remove raw symbol fields from the Mesh point editor.
+
+## 1.5.0-i011
+
+- Restore compact read-only Mesh object and PLI selection in the existing context pane; explicit EDIT opens Mesh properties.
+- Share Mesh modal visual tokens across identified existing UI surfaces; compact widths and preserved layouts.
+
+## TAK Map 1.5.0-i009
+
+See RELEASE_NOTES_I009.md for Mesh reliability, journal history, marker sizing and sidebar typography updates. Development candidate.
+
+## TAK Map v1.5.0-i008 — Mesh projection and journal identity
+
+See `RELEASE_NOTES_I008.md` and `VALIDATION_I008.md`. Existing membership journals are retained; a per-Mesh peer identity table is added automatically. Unknown application names remain unknown. Test on an isolated instance.
+
+## TAK Map v1.5.0-i007 — development candidate
+
+See `RELEASE_NOTES_I007.md` and `VALIDATION_I007.md` for native property editing, coordinate copy, Mesh peer and UI fixes, basemap changes and remaining limitations. Test on an isolated instance.
+
+## TAK Map v1.5.0-i006 — development candidate
+
+See `RELEASE_NOTES_I006.md` and `VALIDATION_I006.md` for implemented changes, validation and outstanding v3 requirements. Test only on an isolated instance.
+
 ## 1.5.0-i004 — Offline performance installer startup hotfix
 
 - Copy `tak_map_offline_perf_i003.py` into `/opt/tak-map/` with read-only permissions before restarting the service. This fixes the missing-module startup failure in the i003 installer.
@@ -561,7 +833,7 @@ Infrastructure Overlays now supports simultaneous Online + Offline display, 1.5�
 
 ## 1.4.0-i630
 
-- Automated Configure OTS for the user's OpenTAKServer 1.7.13 deployment at `10.10.10.2`.
+- Automated Configure OTS for the user's OpenTAKServer 1.7.13 deployment at `192.0.2.2`.
 - Added a privileged, bounded TAK Map-managed `/etc/hosts` block so IP-entered OTS servers with DNS-only SAN/CN certificates work automatically without disabling TLS verification; reconfiguration replaces stale TAK Map mappings and uninstall/unenroll removes only that managed block.
 - Added automatic fallback to the documented OTS default truststore password only when needed; no enrollment credentials or truststore password are persisted.
 - Added full pre-enable checks for OTS administrator authentication, `/api/me`, per-user `:8446` certificate enrollment, Marti client-certificate HTTPS, and SSL CoT `:8089`.
@@ -736,3 +1008,7 @@ Infrastructure Overlays now supports simultaneous Online + Offline display, 1.5�
 - Preserved continuous full-history trail recording across Save Trail actions.
 - Prevented the transient ADS-B trail from duplicating the already-saved Local Data route by rendering only the unsaved continuation after save.
 - Preserved the i602 Data Sync implementation unchanged.
+
+
+## 1.5.0-i005 (2026-11-23)
+- Integrate the confirmed account-header no-flash fix and server-wide Mesh Sync authentication for all logged-in TAK Map users, retaining HTTPS, session checks, shared mesh state, and persistent data.

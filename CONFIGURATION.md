@@ -1,3 +1,17 @@
+## TAK Map v1.5.0-i008 — Mesh projection and journal identity
+
+See `RELEASE_NOTES_I008.md` and `VALIDATION_I008.md`. Existing membership journals are retained; a per-Mesh peer identity table is added automatically. Unknown application names remain unknown. Test on an isolated instance.
+
+## i007 Mesh Sync
+
+Server-wide v3 memberships remain under the existing data directory. The native property codec is installed by `install.sh`. Explicit Properties saves and scoped deletion are available; back up deployed data before testing. See `RELEASE_NOTES_I007.md`.
+
+## i005 account header and server-wide Mesh Sync
+
+No new environment variables are required. Account button text is sourced from the authenticated TAK Map session's `username`; callsign and identity details remain editable inside the account menu. On session failure the header remains hidden rather than showing stale details.
+
+Mesh Sync uses the existing shared `TAK_DASHBOARD_DATA_DIR/token_mesh` store. Any logged-in TAK Map user (local or OTS) may manage the server enrollment. HTTPS through the trusted reverse proxy remains required for private invitation reads and all mutations. Dashboard login is not required for Mesh actions and remains independently required where other Dashboard administration endpoints need it. Pause and Leave change server-wide state; Leave preserves the Mission journal on disk.
+
 ## i693 native weather radar
 
 The existing BASEMAP weather card uses the same saved browser preference key (`tak-map-native-weather-i691`). i693 adds a fixed-origin authenticated radar tile proxy and displays per-viewport coverage diagnostics. No user-supplied remote radar URL or new secret is required. See `RELEASE_NOTES_I693.md` for API and operational smoke checks.
@@ -54,3 +68,7 @@ Persistent geospatial working data is stored at `/var/lib/tak-map/infrastructure
 ## Infrastructure Overlays i686
 
 The persistent store remains `/var/lib/tak-map/infrastructure`, or `TAK_MAP_INFRA_DIR` if configured. The online and offline master display switches, i686 category open-state set, management tab, and prior sewer threshold are browser preferences. Per-layer `color` is saved in the infrastructure database after additive i685-to-i686 migration. Automatic viewport feature display is capped at 5,000 features per layer and queried within viewport plus 50% width/height (25% on each side). Manual download jobs retain their explicitly selected area and have no TAK Map speed cap.
+
+## i051: USB map library and configured import directories
+
+Plug a USB storage device into the Linux host. Verified compatible map databases appear in Basemap Layers under USB Maps. Use Offline Maps → Import Maps to copy selected maps to internal storage. Only successful copies persist when the drive is removed. Map imports can also read administrator-configured, colon-separated absolute directories using `TAK_MAP_IMPORT_ROOTS` in `/etc/tak-map.env`; server restart is needed after editing the environment. Never configure sensitive or broad filesystem roots. The root-owned `tak-map-usb-mount.timer` mounts eligible unmounted USB filesystems read-only. Existing mounted files must be readable by the TAK Map service user. See RELEASE_NOTES_I051.md for limitations.

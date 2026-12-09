@@ -1,0 +1,9 @@
+# i018 validation
+
+- Verified i017 archive SHA-256 and all 6,333 baseline manifest entries before editing; unchanged frozen v6 specification SHA-256 `9559de1cc9f210d2dc50a2b23432a013eecb68f0ff4937e0664ed1975e8dd4cd`.
+- 61 focused unittest executions passed (includes inherited/repeated tests and five targeted i018 cases). New tests: read receipts off/on across restart, bounded source admission and release, snapshot pin release on interruption, interrupted FILE receive followed by same-operation retry and duplicate detection, retired API/UI absence. Chromium fixture verifies actual expanded/minimized header button geometry and existing tab/history behavior with a mocked API. Standalone independent Java DM vector included. No live login/nginx or device claim.
+- 13 large-file suite executions passed (includes inherited/repeated cases). Full 536,870,912-byte synthetic upload and encrypted loopback FILE exchange with matching SHA-256 `c047731a3c134f3d34286d608e9c173027d50f43ab9d2064f3c360939977e908`. Simulated API request; not network throughput certification.
+- 10 inherited backup regression tests passed; full restore not implemented and live systemd restore not run.
+- Additional seven test executions passed (five targeted repeats plus two source-package address/OTS state checks). Address audit scans actual file bytes and detects no literal RFC1918 IPv4 addresses. OTS cleanup decision tested for absent, empty, configured and malformed state. Does not run installer against live /etc/hosts.
+- Historical OTS regression assertions updated for removed default; complete historical script set not executed. Inherited SQLite resource warnings and Python escape warnings not resolved. No physical-server installation, real RF, native Android or NDM database interoperability performed. Complete specification acceptance matrix not certified.
+- Final syntax, archive manifest, CRC and fresh extraction comparison recorded in external handoff report.

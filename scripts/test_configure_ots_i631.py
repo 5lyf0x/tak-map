@@ -5,7 +5,7 @@ import os, runpy, tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ['TAK_MAP_DATA_DIR'] = tempfile.mkdtemp(prefix='tak-map-i630-ots-')
-os.environ['TAK_MAP_OTS_DEFAULT_SERVER'] = 'https://10.10.10.2'
+os.environ['TAK_MAP_OTS_DEFAULT_SERVER'] = 'https://192.0.2.2'
 os.environ['TAK_MAP_OTS_TRUSTSTORE_PASSWORD_FALLBACK'] = 'public-default-test'
 ns = runpy.run_path(str(ROOT / 'tak_dashboard.py'), run_name='tak_map_i630_ots_test')
 g = ns['_i589_adopt_canonical_certificate_host'].__globals__
@@ -14,7 +14,7 @@ assert ns['TAK_MAP_ITERATION'] == 'i631'
 cfg = ns['tak_map_config']()
 feature = cfg['configure_ots_i630']
 assert feature['compatibility_target'] == '1.7.13'
-assert feature['deployment_default_server'] == 'https://10.10.10.2'
+assert feature['deployment_default_server'] == ''
 assert feature['managed_hosts_bootstrap'] is True
 assert feature['hosts_file_edit_required_when_certificate_needs_dns_name'] is True
 assert feature['managed_hosts_mapping_automatic'] is True
@@ -35,8 +35,8 @@ g['_i589_unverified_certificate'] = lambda host, port=443: {
     'sans': [{'type': 'DNS', 'value': 'opentakserver'}],
     'dns_names': ['opentakserver'], 'ip_addresses': [], 'error': '',
 }
-g['_i589_resolve_addresses'] = lambda host: ['10.10.10.2'] if str(host).strip('[]') in ('10.10.10.2','opentakserver') else []
-standard = g['_i589_standard_config']({'server_address':'https://10.10.10.2'})
+g['_i589_resolve_addresses'] = lambda host: ['192.0.2.2'] if str(host).strip('[]') in ('192.0.2.2','opentakserver') else []
+standard = g['_i589_standard_config']({'server_address':'https://192.0.2.2'})
 assert standard['base_url'] == 'https://opentakserver:8443', standard
 assert standard['api_url'] == 'https://opentakserver:8443', standard
 assert standard['marti_url'] == 'https://opentakserver:8443', standard
@@ -58,17 +58,17 @@ g['_i630_bootstrap_managed_dns'] = lambda ip: {
     'ok': False, 'ip': ip, 'mapped': False, 'mapping_required': True,
     'hostname': '', 'web_port': 0, 'error': 'helper unavailable',
 }
-g['_i589_resolve_addresses'] = lambda host: ['10.10.10.2'] if str(host).strip('[]') == '10.10.10.2' else []
-fallback = g['_i589_standard_config']({'server_address':'https://10.10.10.2'})
+g['_i589_resolve_addresses'] = lambda host: ['192.0.2.2'] if str(host).strip('[]') == '192.0.2.2' else []
+fallback = g['_i589_standard_config']({'server_address':'https://192.0.2.2'})
 assert fallback['base_url'] == 'https://opentakserver', fallback
 assert fallback['api_url'] == 'https://opentakserver', fallback
 assert fallback['marti_url'] == 'https://opentakserver:8443', fallback
 assert fallback['enrollment_url'] == 'https://opentakserver:8446', fallback
 assert fallback['cot_host'] == 'opentakserver', fallback
 assert fallback['transport_pin_enabled'] is True, fallback
-assert fallback['transport_host'] == '10.10.10.2', fallback
+assert fallback['transport_host'] == '192.0.2.2', fallback
 assert fallback['tls_server_name'] == 'opentakserver', fallback
-assert g['_I630_OTS_HOST_ALIASES'].get('opentakserver') == '10.10.10.2'
+assert g['_I630_OTS_HOST_ALIASES'].get('opentakserver') == '192.0.2.2'
 
 # A truststore fallback is attempted only when no password was supplied, and it
 # comes from installer configuration rather than persisting a submitted secret.
@@ -139,11 +139,11 @@ base_cfg = {
     'automatic_trust_installation': True,
     'automatic_user_certificate_enrollment': True,
     'advanced_overrides': {}, 'canonical_discovery': {
-        'entered_base_url': 'https://10.10.10.2',
+        'entered_base_url': 'https://192.0.2.2',
         'adopted_certificate_hostname': True,
     },
     'managed_dns': {'ok': True, 'mapped': True, 'mapping_required': True,
-                    'ip': '10.10.10.2', 'hostname': 'opentakserver',
+                    'ip': '192.0.2.2', 'hostname': 'opentakserver',
                     'web_port': 443, 'certificate_port': 443},
     'transport_pin_enabled': False, 'transport_host': '', 'tls_server_name': '',
 }
@@ -185,7 +185,7 @@ g['_i589_record_file'] = lambda *args, **kwargs: None
 g['_i589_manifest_write'] = lambda manifest: dict(manifest)
 g['_i509_discover_ots'] = lambda cfg: {'ok': True, 'summary': {}}
 full = g['_i589_enroll_server']({
-    'server_address': 'https://10.10.10.2',
+    'server_address': 'https://192.0.2.2',
     'username': 'administrator', 'password': 'super-secret', 'otp': '654321',
     'truststore_password': 'also-secret',
 })
@@ -199,15 +199,16 @@ assert full['truststore_password_persisted'] is False
 for forbidden in ('password', 'otp', 'truststore_password'):
     assert forbidden not in saved_cfg, (forbidden, saved_cfg)
 
-# Installer contains a bounded /etc/hosts manager, automatic bootstrap, the
-# 10.10.10.2 deployment default, and cleanup on uninstall.
+# Installer contains a bounded /etc/hosts manager for explicit configuration
+# and cleanup on uninstall; no deployment default.
 install = (ROOT/'install.sh').read_text()
 uninstall = (ROOT/'uninstall.sh').read_text()
 assert '# BEGIN TAK MAP MANAGED OTS HOSTS' in install
 assert 'ots-host-bootstrap' in install and 'ots-host-clear' in install
 assert 'STANDARD_WEB_PORTS=(443,8443)' in install
 assert 'TAK_MAP_OTS_DEFAULT_SERVER' in install
-assert 'DEFAULT_OTS_IP="${TAK_MAP_OTS_IP:-10.10.10.2}"' in install
+assert 'DEFAULT_OTS_IP=' not in install
+assert 'Bootstrapping OpenTAKServer hostname/TLS mapping' not in install
 assert 'ots-host-clear' in uninstall
 
 print('TAK Map i631 inherited OTS 1.7.13 managed-DNS, endpoint discovery, login, and trust regression tests passed')

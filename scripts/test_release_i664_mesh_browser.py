@@ -9,6 +9,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
  context=b.new_context(viewport={'width':480,'height':900},device_scale_factor=1)
  page=context.new_page()
+ page.on('dialog',lambda dialog:dialog.accept())  # i005 server-wide Pause now requires confirmation
  page.on('pageerror',lambda e:errors.append(str(e)))
  def route(req):
   url=req.request.url

@@ -95,7 +95,7 @@ LAN/VPN permitted by the Gateway. Replay remains HTTPS-only on port 9443.
 In `/etc/tak-map.env` set:
 
 ```text
-TAK_MAP_REPLAY_API_URL=https://10.10.10.101:9443/api/replay/v1
+TAK_MAP_REPLAY_API_URL=https://192.0.2.101:9443/api/replay/v1
 TAK_MAP_REPLAY_AUTH_MODE=none
 TAK_MAP_REPLAY_CA_CERT=/etc/tak-map/replay-ca.crt
 TAK_MAP_REPLAY_VERIFY_TLS=true

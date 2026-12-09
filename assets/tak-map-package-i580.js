@@ -1,8 +1,8 @@
 (function(window,document){
   'use strict';
-  const VERSION='i654';
-  const PACKAGE='1.4.0-i654';
-  const SIZING='i654';
+  const VERSION='i011';
+  const PACKAGE='1.5.0-i011';
+  const SIZING='i011';
   /* i618 shared content-aware context sizing; horizontal scrolling is intentionally disabled. */
   const SCROLLBAR_GUTTER=0;
   const state={scheduled:false,observer:null,identityObserver:null,resizeObservers:new WeakMap(),fits:0,lastError:'',lastWidths:{}};
@@ -57,20 +57,21 @@
   function isNifc(panel){return !!(panel&&panel.classList.contains('gateway-data-nifc-i620')||panel&&panel.getAttribute('data-gateway-source-key-i620')==='nifc_fire_perimeters')}
   function baseLimits(panel){
     const kind=mode(panel);const narrow=window.matchMedia&&window.matchMedia('(max-width:620px)').matches;
+    if(kind==='context'&&panel.dataset.contextMode==='external-details-i011')return {min:280,max:Math.min(340,window.innerWidth-24),valueCap:190,external:true};
     if(kind==='context'&&isNifc(panel))return {min:narrow?280:292,max:narrow?window.innerWidth-24:430,valueCap:252,nifc:true};
     return kind==='adsb'?{min:narrow?280:344,max:narrow?window.innerWidth-24:462,valueCap:320}:{min:narrow?280:320,max:narrow?window.innerWidth-24:320,valueCap:220};
   }
   function preferred(panel){
     const limits=baseLimits(panel),kind=mode(panel),nifc=!!limits.nifc;
-    const labelSel=kind==='adsb'?'.tak-adsb-i610-key':'.kvp b,.point-popup-label-i556,.tak-context-delete-summary-i572 b';
-    const valueSel=kind==='adsb'?'.tak-adsb-i610-value,.tak-adsb-i610-name,.tak-adsb-i610-sub,.tak-adsb-i610-chip':'.kvp span,.point-popup-value-i556,.point-popup-title-i556,.point-popup-subtitle-i556,.tak-context-title-i572,.tak-context-kicker-i572';
+    const labelSel=kind==='adsb'?'.tak-adsb-i610-key':'.kvp b,.point-popup-label-i556,.tak-context-delete-summary-i572 b,.tak-data-grid-i011 dt';
+    const valueSel=kind==='adsb'?'.tak-adsb-i610-value,.tak-adsb-i610-name,.tak-adsb-i610-sub,.tak-adsb-i610-chip':'.kvp span,.point-popup-value-i556,.point-popup-title-i556,.point-popup-subtitle-i556,.tak-context-title-i572,.tak-context-kicker-i572,.tak-data-grid-i011 dd';
     const labelCap=nifc?112:138,valueFloor=nifc?76:120;
     const label=clamp(longestVisible(labelSel,panel,labelCap),nifc?64:70,labelCap);
     const value=clamp(longestVisible(valueSel,panel,limits.valueCap),valueFloor,limits.valueCap);
     const headerTitle=longestVisible(kind==='adsb'?'.tak-adsb-i610-name,.tak-adsb-i610-sub':'.tak-context-title-i572,.tak-context-kicker-i572',panel,limits.max-(nifc?64:100));
     const gutter=kind==='adsb'?14:0;
     const row=label+value+(kind==='adsb'?40:(nifc?34:48))+gutter;
-    const controls=nifc?0:controlsWidth(panel,limits.max-28)+28+gutter;
+    const controls=(nifc||limits.external)?0:controlsWidth(panel,limits.max-28)+28+gutter;
     const header=headerTitle+(nifc?58:96)+gutter;
     return clamp(Math.ceil(Math.max(limits.min,row,controls,header)),limits.min,limits.max);
   }
@@ -110,7 +111,7 @@
   function schedule(){if(state.scheduled)return;state.scheduled=true;requestAnimationFrame(()=>{state.scheduled=false;fitAll()})}
   function fixIdentityNode(node){
     if(!node)return;if(node.nodeType===3)node=node.parentElement;if(!node||node.nodeType!==1)return;
-    const fix=el=>{if(el.matches('.version-panel .release-main')){if(el.textContent!=='1.4.0')el.textContent='1.4.0';return}if(el.matches('.version-panel .version-product')){if(el.textContent!=='TAK Map')el.textContent='TAK Map';return}if(el.matches('.iteration-chip,.iteration-marker')){if(el.textContent!==VERSION)el.textContent=VERSION;if(el.getAttribute('data-iteration')!==VERSION)el.setAttribute('data-iteration',VERSION);return}if(el.hasAttribute('data-iteration')&&el.getAttribute('data-iteration')!==VERSION)el.setAttribute('data-iteration',VERSION)};
+    const fix=el=>{if(el.matches('.version-panel .release-main')){if(el.textContent!=='1.5.0')el.textContent='1.5.0';return}if(el.matches('.version-panel .version-product')){if(el.textContent!=='TAK Map')el.textContent='TAK Map';return}if(el.matches('.iteration-chip,.iteration-marker')){if(el.textContent!==VERSION)el.textContent=VERSION;if(el.getAttribute('data-iteration')!==VERSION)el.setAttribute('data-iteration',VERSION);return}if(el.hasAttribute('data-iteration')&&el.getAttribute('data-iteration')!==VERSION)el.setAttribute('data-iteration',VERSION)};
     fix(node);node.querySelectorAll&&node.querySelectorAll('.version-panel .release-main,.version-panel .version-product,.iteration-chip,.iteration-marker,[data-iteration]').forEach(fix);
   }
   function apply(){

@@ -129,9 +129,10 @@ with tempfile.TemporaryDirectory(prefix='tak-map-i003-') as tmp:
     e=next(e for e in entries if e['id']=='offline_tms')
     assert e['maxNativeZoom']==1 and e['minNativeZoom']==1 and e['maxZoom']==22
     assert '?generation=' in e['url'] and e['bounds']=='-180,0,0,85'
-    assert app.tak_map_config()['version']=='1.5.0-i004'
-    assert 'i004</span>' in app.TAK_MAP_HTML
-    assert "const RELEASE='1.5.0',ITERATION='i004',PACKAGE='1.5.0-i004'" in app.TAK_MAP_HTML
-    assert "const iteration='i004',version='1.5.0'" in app.TAK_MAP_HTML
+    version=(root/'VERSION').read_text().strip();release,iteration=version.rsplit('-',1)
+    assert app.tak_map_config()['version']==version
+    assert f'{iteration}</span>' in app.TAK_MAP_HTML
+    assert f"const RELEASE='{release}',ITERATION='{iteration}',PACKAGE='{version}'" in app.TAK_MAP_HTML
+    assert f"const iteration='{iteration}',version='{release}'" in app.TAK_MAP_HTML
     print('PASS i003: 160 parallel HTTP requests, auth, row-scheme override, resume, tile hashes, metadata, footer')
     print('POOL DIAGNOSTICS (synthetic fixtures):',counts)

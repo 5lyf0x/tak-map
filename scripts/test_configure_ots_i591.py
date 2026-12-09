@@ -105,8 +105,8 @@ finally:
 old_cert, old_resolve = mod._i589_unverified_certificate, mod._i589_resolve_addresses
 try:
     mod._i589_unverified_certificate = lambda host, port=443: {'ok':True,'dns_names':['opentakserver'],'ip_addresses':[],'subject':{'commonName':'opentakserver'},'sans':[{'type':'DNS','value':'opentakserver'}]}
-    mod._i589_resolve_addresses = lambda host: ['10.10.10.3'] if str(host).strip('[]').lower() in ('10.10.10.3','opentakserver') else []
-    canonical = mod._i589_standard_config({'server_address':'https://10.10.10.3'})
+    mod._i589_resolve_addresses = lambda host: ['192.0.2.3'] if str(host).strip('[]').lower() in ('192.0.2.3','opentakserver') else []
+    canonical = mod._i589_standard_config({'server_address':'https://192.0.2.3'})
     assert canonical['base_url'] == 'https://opentakserver', canonical
     assert canonical['marti_url'] == 'https://opentakserver:8443'
     assert canonical['enrollment_url'] == 'https://opentakserver:8446'

@@ -11,7 +11,7 @@ normal in-place upgrades.
 ## Gateway Data — trusted LAN with no certificates
 
 ```text
-TAK_MAP_GATEWAY_DATA_API_URL=http://10.10.10.101:8090/api/external-sources/v1
+TAK_MAP_GATEWAY_DATA_API_URL=http://192.0.2.101:8090/api/external-sources/v1
 TAK_MAP_GATEWAY_DATA_AUTH_MODE=none
 ```
 
@@ -22,7 +22,7 @@ permit certificate-free Gateway Data on the Map host's source address.
 ## Gateway Data — HTTPS, no client certificate
 
 ```text
-TAK_MAP_GATEWAY_DATA_API_URL=https://10.10.10.101:9443/api/external-sources/v1
+TAK_MAP_GATEWAY_DATA_API_URL=https://192.0.2.101:9443/api/external-sources/v1
 TAK_MAP_GATEWAY_DATA_AUTH_MODE=none
 TAK_MAP_GATEWAY_DATA_CA_CERT=/etc/tak-map/replay-ca.crt
 TAK_MAP_GATEWAY_DATA_VERIFY_TLS=true
@@ -36,7 +36,7 @@ policy and trusted-LAN/VPN check still apply.
 ## Gateway Data — certificate-authenticated HTTPS
 
 ```text
-TAK_MAP_GATEWAY_DATA_API_URL=https://10.10.10.101:9443/api/external-sources/v1
+TAK_MAP_GATEWAY_DATA_API_URL=https://192.0.2.101:9443/api/external-sources/v1
 TAK_MAP_GATEWAY_DATA_AUTH_MODE=certificate
 TAK_MAP_GATEWAY_DATA_CLIENT_CERT=/etc/tak-map/replay-client.crt
 TAK_MAP_GATEWAY_DATA_CLIENT_KEY=/etc/tak-map/replay-client.key

@@ -1,8 +1,8 @@
 # TAK Map
 
-**Latest development package: v1.5.0-i053** · Web-based TAK mapping, situational awareness, terrain analysis, communications planning, and offline navigation.
+**Current version: v1.5.0-i053** Â· Web-based TAK mapping, situational awareness, terrain analysis, communications planning, and offline navigation.
 
-> **Repository source status:** The `main` branch currently contains i004 source; the capabilities below describe the accumulated i053 development package. The source synchronization to i053 is pending. No GitHub release or tag has been created for i053.
+> **Development status:** i053 is a source candidate. No GitHub release or tag has been created for this iteration.
 
 TAK Map is a self-hosted, browser-based mapping platform that brings live TAK objects, geographic information, terrain intelligence, weather, infrastructure overlays, navigation, and decentralized data synchronization into a unified 2D/3D operational environment.
 
@@ -31,9 +31,9 @@ Prepare offline map libraries on Windows with the [XTAK Offline Map Downloader](
 
 - Supports the existing XTAK-VEIL-MAPS v1 package format and compatible loose raster MBTiles.
 - Automatically discovers compatible maps on USB storage connected to the TAK Map server.
-- Verified USB maps appear in **Basemap Layers → USB Maps** while connected; they disappear from the list and active layers on disconnection.
+- Verified USB maps appear in **Basemap Layers â†’ USB Maps** while connected; they disappear from the list and active layers on disconnection.
 - Direct USB operation reads map files without copying them into internal storage.
-- **Offline Maps → Import Maps** copies selected maps to permanent internal storage, with geographic grouping, capacity checks, progress, cancellation, staged copying and SHA-256 verification.
+- **Offline Maps â†’ Import Maps** copies selected maps to permanent internal storage, with geographic grouping, capacity checks, progress, cancellation, staged copying and SHA-256 verification.
 - Verified internal copies remain available after removing the drive; identical copies are consolidated where verified.
 - Supports PNG, JPEG, WebP, TMS and XYZ tile schemes, along with administrator-configured server import directories.
 - Original USB map files are protected from TAK Map deletion operations.
@@ -269,10 +269,10 @@ Offline operation still requires suitable local datasets, configured services an
 | **i050** | Elevation Analysis, graphical slope legend and terrain panel viewport fixes. |
 | **i049** | Persistent private Range Rings, point icon sizing, themed numeric controls, searchable RF selectors, live antenna sectors, slope heatmaps and numbered profile vertices. |
 | **i048** | Expanded Terrain Analysis workspace, RF Link Analysis and native synchronized Range Rings. |
-| **i037–i047** | Terrain Overlook, Peaks, Viewshed, Line of Sight, geometry and point editing, User Settings and Icon Registry refinements. |
-| **i028–i036** | Token Mesh Chat, contact verification, read receipts, reconciliation and retention improvements. |
-| **i005–i027** | Multi-Mesh management, PLI, v6 transport, object/file synchronization, chat and weather Mesh development. |
-| **i001–i004** | Offline map management, map renaming, tile-serving optimization and installer corrections. |
+| **i037â€“i047** | Terrain Overlook, Peaks, Viewshed, Line of Sight, geometry and point editing, User Settings and Icon Registry refinements. |
+| **i028â€“i036** | Token Mesh Chat, contact verification, read receipts, reconciliation and retention improvements. |
+| **i005â€“i027** | Multi-Mesh management, PLI, v6 transport, object/file synchronization, chat and weather Mesh development. |
+| **i001â€“i004** | Offline map management, map renaming, tile-serving optimization and installer corrections. |
 
 See [CHANGELOG.md](CHANGELOG.md) and [release history](docs/RELEASES.md) for retained development history.
 
@@ -298,7 +298,10 @@ Do not overlay a previously extracted source directory. Routine upgrades are int
 - [Release history](docs/RELEASES.md)
 - [Changelog](CHANGELOG.md)
 
-The i053 source package also contains the Token Mesh v6 specification, connection/session standard, Range Rings object specification and focused validation reports.
+- [Token Mesh v6 specification](docs/TOKEN-MESH-CROSS-APP-FINAL-SPEC-v6.0.md)
+- [Token Mesh connection/session standard](docs/TOKEN-MESH-V6-CONNECTION-AND-SESSION-STANDARD.md)
+- [Range Rings specification](RANGE_RINGS_OBJECT_V1.md)
+- [i053 validation](VALIDATION_I053.md)
 
 ## Development status and limitations
 
@@ -315,6 +318,6 @@ TAK Map is under active development. i053 is a source candidate, not a fully cer
 
 ## Version
 
-**Latest development package: TAK Map 1.5.0 — iteration i053**
+**TAK Map 1.5.0 â€” iteration i053**
 
 Self-hosted mapping. Offline navigation. Terrain intelligence. Decentralized communications.

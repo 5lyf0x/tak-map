@@ -61,7 +61,7 @@ TAK Map i631 adds transparent backend ADS-B provider failover. airplanes.live re
 ## 1.4.0-i630
 
 - Adds a first-class Configure OTS preflight for OpenTAKServer 1.7.13 deployments.
-- Uses `10.10.10.2` as this build's deployment default while retaining an environment override.
+- Uses `192.0.2.2` as this build's deployment default while retaining an environment override.
 - Automatically handles DNS-only certificate identities for IP-entered OTS servers by maintaining a bounded certificate-backed hostname mapping in `/etc/hosts`; strict CA and hostname verification remain enabled, and unrelated host entries are never rewritten.
 - Automatically retries encrypted OTS truststore extraction with the installer-provided truststore-password fallback when no password was supplied, without persisting that password in TAK Map's OTS connection JSON.
 - Verifies Web/API, trust, Marti HTTPS, enrollment, SSL CoT, administrator identity, per-user certificate enrollment, and client-certificate Marti HTTPS before enabling OTS login.

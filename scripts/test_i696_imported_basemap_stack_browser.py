@@ -65,6 +65,21 @@ with sync_playwright() as pw:
  p.evaluate('(rows)=>setCatalog(rows)',builtin)
  assert p.locator('.tak-base-item-i673').count()==2
  assert p.evaluate('TakMapBaseStackI673.state.enabled.has("esri_imagery")')
+ # i007: saved maps remain alphabetized in the list, newest enabled renders on top.
+ offline=[{'id':'offline_z','label':'Offline · Zulu','type':'mbtiles','url':'/offline/z/{z}/{x}/{y}.png'},{'id':'offline_a','label':'Offline · Alpha','type':'mbtiles','url':'/offline/a/{z}/{x}/{y}.png'}]
+ p.evaluate('(rows)=>setCatalog(rows)',builtin+imports+offline)
+ assert p.locator('.tak-base-item-i673').evaluate_all('(rows)=>rows.slice(-2).map(x=>x.dataset.baseI673)')==['offline_a','offline_z']
+ p.locator('[data-base-check-i673="offline_z"]').check()
+ assert p.evaluate('TakMapBaseStackI673.renderOrder()[0]')=='offline_z'
+ p.locator('[data-base-check-i673="offline_a"]').check()
+ assert p.evaluate('TakMapBaseStackI673.renderOrder().slice(0,2)')==['offline_a','offline_z']
+ p.add_style_tag(content='.tak-base-list-i673{max-height:90px!important;overflow:auto!important}')
+ p.locator('.tak-base-list-i673').evaluate('(e)=>e.scrollTop=100')
+ before_scroll=p.locator('.tak-base-list-i673').evaluate('(e)=>e.scrollTop')
+ assert before_scroll>0
+ p.locator('[data-base-check-i673="google_road"]').evaluate('(e)=>{e.checked=false;e.dispatchEvent(new Event("change"))}')
+ assert p.locator('.tak-base-list-i673').evaluate('(e)=>e.scrollTop')==before_scroll
+ print('PASS i007 offline alphabetical display, latest-enabled rendering priority, scroll position')
  assert errors==[],errors
  print(json.dumps({'status':'PASS','initial':before,'after_import':after,'scenarios':['four XML imports','no automatic activation/refetch','toggle and opacity persist','catalog refresh','single deletion','remove selected layer','reimport with no duplicates','bulk removal preservation'],'errors':errors},indent=2))
  browser.close()

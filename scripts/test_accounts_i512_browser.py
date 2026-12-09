@@ -29,7 +29,7 @@ def main():
         assert p2.locator('#takMapAccountBtnV511').inner_text()=='VIPER 6 ▾'
         p2.locator('#takMapAccountBtnV511').click(); p2.wait_for_timeout(100)
         menu=p2.locator('#takMapAccountMenuV511').inner_text()
-        assert 'TAK UID' in menu and 'Change Callsign' in menu and 'Configure OTS' in menu
+        assert 'TAK UID' in menu and 'Change Callsign' in menu and 'Configure Server' in menu
         p2.locator('#configureV512').click(); p2.wait_for_timeout(900)
         assert p2.locator('#localAccountsV512').count()==1
         text=p2.locator('#localAccountsV512').inner_text()

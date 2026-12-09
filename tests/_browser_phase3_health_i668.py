@@ -10,7 +10,7 @@ with sync_playwright() as pw:
  page.set_content('<html><body style="background:#15212c"><div id="sidebar">'+html+'</div></body></html>')
  page.evaluate('''() => {
  window.mockEnabled=true;window.mockHealthFetches=0;
- window.node={nodeId:'VEIL-01',name:'VEIL NODE 01',host:'192.168.1.110',port:8080,apiSubscribed:true,apiState:'synced',objects:3,state:'receiving'};
+ window.node={nodeId:'VEIL-01',name:'VEIL NODE 01',host:'198.51.100.110',port:8080,apiSubscribed:true,apiState:'synced',objects:3,state:'receiving'};
  window.fetch=async(url,params) => {
   url=String(url);let data={ok:true};
   if(url.includes('/status')) data={ok:true,config:{enabled:window.mockEnabled,visible:true,mergeVeilDuplicates:true,crossSourceDedup:false,services:{adsb:true,ais:true,aprs:true,remote_id:true}},nodes:[window.node],counts:{adsb:3,ais:0,aprs:0,remote_id:0},objectsCount:3,receiving:1};

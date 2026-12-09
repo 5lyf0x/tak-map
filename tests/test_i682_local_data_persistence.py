@@ -188,3 +188,16 @@ print(json.dumps([{'id':f['object_id'],'kind':f['kind'],'coords':f['coords']}
 
 if __name__=='__main__':
     unittest.main(verbosity=2)
+
+
+def test_terrain_overlook_retry_is_idempotent():
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        old=tak.TAK_MAP_IMPORT_FILE;tak.TAK_MAP_IMPORT_FILE=Path(tmp)/'imports.json'
+        try:
+            token='d7e0f7f6-80e9-42a8-a93c-5d89d8d47064';f=point(1);f['properties'].update({'source':'Terrain Overlook','terrain_overlook_id':token,'iconsetpath':'34ae1613-9645-4222-a9d2-e5f243dea2865/Hiking/mountain.png','cot_type':'a-u-G','name':'My Overlook'})
+            data={'type':'FeatureCollection','features':[f]};name='Terrain Overlook '+token+'.geojson'
+            a=upload(name,data);b=upload(name,data);assert a[0]==b[0]==200,(a,b)
+            rows=b[1]['imports'];assert len(rows)==1 and len(rows[0]['features'])==1;obj=rows[0]['features'][0];assert obj['name']=='My Overlook' and obj['properties']['iconsetpath'].endswith('/Hiking/mountain.png') and obj['properties']['cot_type']=='a-u-G';assert obj['object_id']==a[1]['imports'][0]['features'][0]['object_id']
+            assert upload('unrelated.geojson',{'type':'FeatureCollection','features':[point(1)]})[0]==200;assert len(tak.load_json_file(tak.TAK_MAP_IMPORT_FILE,{})['imports'])==2
+        finally:tak.TAK_MAP_IMPORT_FILE=old

@@ -8,8 +8,8 @@ const ID='takRouteElevationI681', MILE=1609.344, FT=3.280839895;
 const S={map:null,panel:null,canvas:null,source:null,mode:'',routeKey:'',full:[],samples:[],elev:[],cache:new Map(),seq:0,controller:null,timer:0,retry:0,collapsed:false,hover:-1,marker:null,cesiumMarker:null,lastDraw:0,working:false,sourceName:'NDM terrain',dismissedLive:false,wasRouteActive:false,gradeWindowM:90,gradeGeneration:0,gradeCache:null,view:'compact',detailRun:-1,selectedRouteKey:'',selectedPopupSource:null,dismissedSavedKey:'',positionReady:false,position:null,drag:null,markerSignature:'',selectedProfileContext:'',refreshing:false};
 const $=id=>D.getElementById(id);
 const valid=p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180;
-const fmtMiles=d=>(d/MILE).toFixed(d/MILE>=10?1:2)+' mi';
-const fmtFeet=m=>Math.round(m*FT).toLocaleString()+' ft';
+const fmtMiles=d=>W.TakMapUserSettingsI045?.loaded?W.TakMapUserSettingsI045.distance(d):(d/MILE).toFixed(d/MILE>=10?1:2)+' mi';
+const fmtFeet=m=>W.TakMapUserSettingsI045?.loaded?W.TakMapUserSettingsI045.altitude(m):Math.round(m*FT).toLocaleString()+' ft';
 function live(){
  // The core toolbar's activeMapTool is a global lexical binding, not a
  // window property. Use it when available instead of stale button classes.
@@ -68,11 +68,11 @@ function limitPosition(x,y){const el=S.panel;if(!el)return{x,y};const w=el.offse
  return {x:Math.round(Math.max(8,Math.min(x,Math.max(8,W.innerWidth-w-8)))),y:Math.round(Math.max(8,Math.min(y,Math.max(8,W.innerHeight-h-8))))};}
 function place(){if(!S.panel||S.panel.hidden)return;
  let pt=S.position;
- if(!pt){try{const saved=JSON.parse(W.localStorage.getItem(POSITION_KEY)||'null');if(Number.isFinite(saved?.x)&&Number.isFinite(saved?.y))pt=saved}catch(_){}}
+ if(!pt){try{const saved=W.TakMapUserSettingsI045?.loaded?(W.TakMapUserSettingsI045.preferences.rememberWindows?W.TakMapUserSettingsI045.browserGet('route-elevation-window'):null):JSON.parse(W.localStorage.getItem(POSITION_KEY)||'null');if(Number.isFinite(saved?.x)&&Number.isFinite(saved?.y))pt=saved}catch(_){}}
  if(!pt){const rect=S.panel.getBoundingClientRect();pt={x:(W.innerWidth-rect.width)/2,y:Math.max(8,W.innerHeight-rect.height-24)}}
  S.position=limitPosition(pt.x,pt.y);S.panel.style.left=S.position.x+'px';S.panel.style.top=S.position.y+'px';S.panel.style.right='auto';S.panel.style.bottom='auto';S.panel.style.transform='none';S.positionReady=true;
 }
-function savePosition(){if(!S.position)return;try{W.localStorage.setItem(POSITION_KEY,JSON.stringify(S.position))}catch(_){}}
+function savePosition(){if(!S.position)return;const u=W.TakMapUserSettingsI045;if(u?.loaded){if(u.preferences.rememberWindows)u.browserSet('route-elevation-window',S.position);return}try{W.localStorage.setItem(POSITION_KEY,JSON.stringify(S.position))}catch(_){}}
 function dockBottomCenter(){
  // Width and height change when switching Compact/Extended. Discard the
  // previous absolute coordinates and dock to viewport bottom with 24px gap.
@@ -84,7 +84,7 @@ function dockBottomCenter(){
 function movePanel(x,y){S.position=limitPosition(x,y);if(!S.panel)return;S.panel.style.left=S.position.x+'px';S.panel.style.top=S.position.y+'px';S.panel.style.bottom='auto';S.panel.style.transform='none';}
 function display(on){if(!S.panel)return;
  if(!on){S.panel.hidden=true;dismissRunTip();discardHover();return;}
- if(S.panel.hidden){S.panel.hidden=false;W.requestAnimationFrame(()=>{place();draw()})}else{place();draw()}
+ if(S.panel.hidden){if(W.TakMapUserSettingsI045?.loaded&&!W.TakMapUserSettingsI045.preferences.rememberWindows)S.position=null;S.panel.hidden=false;W.requestAnimationFrame(()=>{place();draw()})}else{place();draw()}
 }
 function setView(view){if(view!=='compact'&&view!=='extended')return;hideCompactMileage();S.view=view;S.detailRun=-1;S.markerSignature='';S.panel?.classList.toggle('compact',view==='compact');S.panel?.classList.toggle('extended',view==='extended');
  const toggle=$('takElevExpandI683');if(toggle){toggle.textContent=view==='compact'?'⤢  Expand':'⤡  Compact';toggle.setAttribute('aria-expanded',String(view==='extended'))}
@@ -198,8 +198,8 @@ function draw(){const c=S.canvas;if(!c||S.panel?.hidden||S.collapsed)return;
  const spread=Math.max(10,vhi-vlo),pad=Math.max(3,spread*.09),lo=vlo-pad,hi=vhi+pad,delta=hi-lo;
  const xOf=p=>area.left+(area.right-area.left)*((p.d-view.start)/len),yOf=v=>area.bottom-(area.bottom-area.top)*(v-lo)/delta;
  const rows=compact?3:5,columns=compact?3:5;
- for(let k=0;k<rows;k++){const value=hi-(hi-lo)*k/(rows-1),y=yOf(value);ctx.strokeStyle='rgba(183,205,217,.19)';ctx.beginPath();ctx.moveTo(area.left,y);ctx.lineTo(area.right,y);ctx.stroke();ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#a8c0ca';ctx.fillText(Math.round(value*FT).toLocaleString()+' ft',area.left-7,y)}
- for(let k=0;k<columns;k++){const dist=view.start+len*k/(columns-1),x=area.left+(area.right-area.left)*k/(columns-1);ctx.strokeStyle='rgba(183,205,217,.09)';ctx.beginPath();ctx.moveTo(x,area.top);ctx.lineTo(x,area.bottom);ctx.stroke();ctx.fillStyle='#a6bdc7';ctx.textAlign=k===0?'left':k===columns-1?'right':'center';ctx.textBaseline='bottom';ctx.fillText((dist/MILE).toFixed(total/MILE>=10?1:2)+' mi',x,h-3)}
+ for(let k=0;k<rows;k++){const value=hi-(hi-lo)*k/(rows-1),y=yOf(value);ctx.strokeStyle='rgba(183,205,217,.19)';ctx.beginPath();ctx.moveTo(area.left,y);ctx.lineTo(area.right,y);ctx.stroke();ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#a8c0ca';ctx.fillText(W.TakMapUserSettingsI045?.loaded?W.TakMapUserSettingsI045.altitude(value):Math.round(value*FT).toLocaleString()+' ft',area.left-7,y)}
+ for(let k=0;k<columns;k++){const dist=view.start+len*k/(columns-1),x=area.left+(area.right-area.left)*k/(columns-1);ctx.strokeStyle='rgba(183,205,217,.09)';ctx.beginPath();ctx.moveTo(x,area.top);ctx.lineTo(x,area.bottom);ctx.stroke();ctx.fillStyle='#a6bdc7';ctx.textAlign=k===0?'left':k===columns-1?'right':'center';ctx.textBaseline='bottom';ctx.fillText(W.TakMapUserSettingsI045?.loaded?W.TakMapUserSettingsI045.distance(dist):(dist/MILE).toFixed(total/MILE>=10?1:2)+' mi',x,h-3)}
  ctx.save();ctx.beginPath();ctx.rect(area.left,area.top,area.right-area.left,area.bottom-area.top);ctx.clip();ctx.lineWidth=compact?1.9:2.1;ctx.lineJoin='round';ctx.lineCap='round';let color='',drawing=false;
  for(let i=1;i<n;i++){if(S.samples[i].d<view.start||S.samples[i-1].d>view.end)continue;const v0=S.elev[i-1],v1=S.elev[i];if(!Number.isFinite(v0)||!Number.isFinite(v1)){if(drawing){ctx.stroke();drawing=false}continue}
   const next=gradeColor(grade.angles[i]);if(!drawing||color!==next){if(drawing)ctx.stroke();color=next;ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(xOf(S.samples[i-1]),yOf(v0));drawing=true}ctx.lineTo(xOf(S.samples[i]),yOf(v1));
@@ -448,6 +448,7 @@ const style=D.createElement('style');style.id='takElevationStylesI681';style.tex
 @media(max-width:700px){#${ID}.extended .tak-elev-metrics-i682{grid-template-columns:repeat(3,minmax(0,1fr))}#${ID}.extended #takElevCanvasI681{height:164px}}
 @media(max-width:440px){#${ID} .tak-elev-head-i681{padding:7px 6px;gap:4px}#${ID} .tak-elev-heading-i682 strong{font-size:11px}#${ID} .tak-elev-distance-i683 small{display:none}#${ID} .tak-elev-distance-i683 b{font-size:11px}#${ID} .tak-elev-controls-i682{gap:3px}#${ID} .tak-elev-controls-i682 button{font-size:10px;padding:0 5px}#${ID}.compact .tak-elev-legend-i682{gap:7px;font-size:8px;padding:0 6px}#${ID}.extended .tak-elev-metrics-i682{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;D.head.appendChild(style);
+W.addEventListener('takmap:user-settings-i045',()=>{if(S.panel&&!S.panel.hidden)draw()});
 W.TakMapElevationI681={state:S,mount,showSavedRouteById:savedRoute,samplePolyline,featureCoords,liveGeometry,place,redraw:draw,gradeProfile,syncLifecycle,setView,hideProfile};
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 function boot(){if(mount())return;let n=0;const t=setInterval(()=>{if(mount()||++n>120)clearInterval(t)},200)}

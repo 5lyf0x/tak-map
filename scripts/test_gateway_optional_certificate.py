@@ -117,7 +117,7 @@ class GatewayOptionalCertificateTests(unittest.TestCase):
         self.assertEqual(G['_i475_gateway_data_config']()['auth'], 'none')
 
     def test_gateway_data_no_cert_http_and_cert_over_http_denied(self):
-        G['TAK_MAP_GATEWAY_DATA_API_URL'] = 'http://10.10.10.101:8090/api/external-sources/v1'
+        G['TAK_MAP_GATEWAY_DATA_API_URL'] = 'http://192.0.2.101:8090/api/external-sources/v1'
         self.assertTrue(G['_tak_gateway_connection_profile']('gateway_data')['configured'])
         self.assertEqual(G['_i475_gateway_ssl_context']()[0], None)
         os.environ['TAK_MAP_GATEWAY_DATA_AUTH_MODE'] = 'certificate'
@@ -176,7 +176,7 @@ class GatewayOptionalCertificateTests(unittest.TestCase):
         ctx = G['_tak_v415_replay_ssl_context']()
         self.assertTrue(ctx.check_hostname)
         self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
-        G['TAK_MAP_REPLAY_API_URL'] = 'http://10.10.10.101:8090/api/replay/v1'
+        G['TAK_MAP_REPLAY_API_URL'] = 'http://192.0.2.101:8090/api/replay/v1'
         self.assertFalse(G['_tak_v415_replay_config_status']()['configured'])
         G['TAK_MAP_REPLAY_API_URL'] = 'https://127.0.0.1:9443/api/replay/v1'
         G['TAK_MAP_REPLAY_VERIFY_TLS'] = False

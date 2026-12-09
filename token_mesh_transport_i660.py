@@ -9,6 +9,13 @@ import json
 import logging
 import os
 import socket
+import tempfile
+import shutil
+from token_mesh_v6_i013 import (CAPABILITIES,valid_caps,accept_caps,negotiated,legacy_limit,encoded,send_summary,receive_summary,payload_size,send_payload,PayloadReader,MAX_PAYLOAD as V6_LIMIT)
+# Shared server-wide bound: at most two inbound large FILE stages.
+
+from token_mesh_resources_i015 import reserve
+from token_mesh_chat_relay_i015 import supported
 import subprocess
 import threading
 import time
@@ -22,6 +29,7 @@ log=logging.getLogger('tak-map.token-mesh')
 MAX_HELLO=1200
 MAX_CHUNK=48*1024
 MAX_PEERS=128
+LARGE_RECEIVE=threading.BoundedSemaphore(2)
 
 
 class MeshTransport:
@@ -43,6 +51,7 @@ class MeshTransport:
         self._group_id=None
         self._known_addresses=set()
         self._active_sessions=set()
+        self._phase=threading.local()
         targets=os.environ.get('TAK_MAP_MESH_PEER_TARGETS','')
         for token in targets.split(','):
             token=token.strip()
@@ -140,6 +149,22 @@ class MeshTransport:
         hello={'type':'TOKEN_HELLO','v':3,'groupId':group['groupId'],
                'origin':self.store.device_uid(),'callsign':os.environ.get('TAK_MAP_MESH_CALLSIGN','TAK Map')[:80],
                'team':'','directPeerPort':self.port,'instanceId':self.instance,'sentAt':int(time.time()*1000)}
+        if getattr(self,'model',None):hello['meshModel']=self.model
+        if getattr(self.store,'pli',None) is not None and not (hasattr(self.store,'weather_only') and self.store.weather_only()):
+            try:
+                hello['pli']=self.store.pli.off(self.store.device_uid())
+                if len(json.dumps(hello,separators=(',',':')).encode())>1151:
+                    hello.pop('pli');self.store.pli.error='PLI HELLO exceeds datagram budget'
+            except Exception:self.store.pli.error='PLI counter unavailable'
+        if getattr(self,'model',None):
+            hello['objectSync']=CAPABILITIES
+            if len(json.dumps(hello,separators=(',',':')).encode())>1151:hello.pop('objectSync')
+        if getattr(self,'chat_ready',lambda:False)():
+            hello['chat']={'v':1}
+            if len(json.dumps(hello,separators=(',',':')).encode())>1151:hello.pop('chat')
+            elif hasattr(self,'priority_session'):
+                hello['chatPriority']=1
+                if len(json.dumps(hello,separators=(',',':')).encode())>1151:hello.pop('chatPriority')
         packet=datagram_encrypt(group['groupId'],key,json.dumps(hello,separators=(',',':')).encode())
         if len(packet)>1200:raise ValueError('Hello exceeds XMS2 safe datagram')
         targets=self._broadcast_addresses() | set(self._known_addresses)
@@ -147,9 +172,29 @@ class MeshTransport:
             targets.update(p['address'] for p in self.peers.values() if p.get('address'))
             sock=self.udp
         if not sock:return
+        # Add a bounded rotating set of on-link unicast destinations for v3 only.
+        if getattr(self,'model',None):
+            import ipaddress
+            try:
+                if time.monotonic()-getattr(self,'_probe_at',-100)>25:
+                    self._probe_at=time.monotonic();networks=[];own_ips=set()
+                    for iface in json.loads(subprocess.check_output(['ip','-j','-4','address','show'],timeout=2)):
+                        if iface.get('ifname')=='lo' or iface.get('operstate')=='DOWN':continue
+                        for addr in iface.get('addr_info',[]):
+                            ip=ipaddress.IPv4Address(addr['local']);own_ips.add(str(ip));prefix=int(addr['prefixlen'])
+                            if 16<=prefix<=30 and not ip.is_loopback and not ip.is_link_local:
+                                networks.append(ipaddress.IPv4Network((ip,max(24,prefix)),strict=False))
+                    self._probe_hosts=list(dict.fromkeys(str(x) for n in networks for x in n.hosts() if str(x) not in own_ips))[:2048]
+                hosts=getattr(self,'_probe_hosts',[]);offset=getattr(self,'_probe_offset',0)
+                if hosts:
+                    targets.update(hosts[(offset+i)%len(hosts)] for i in range(min(32,len(hosts))));self._probe_offset=(offset+32)%len(hosts)
+            except (OSError,ValueError,KeyError,subprocess.SubprocessError):pass
+        failures=0
         for address in list(targets)[:128]:
             try:sock.sendto(packet,(address,DATAGRAM_PORT))
-            except OSError:pass
+            except OSError:failures+=1
+        if failures and failures==min(len(targets),128):self.last_error='All discovery sends failed'
+
 
     def _receive_loop(self,sock,gid):
         while self.running and sock==self.udp and self._group_id==gid:
@@ -191,7 +236,7 @@ class MeshTransport:
         own=self.store.device_uid()
         for peer in targets:
             if not self.store.mesh_enabled():return
-            if own>=peer['uid']:continue
+            if own>=peer['uid'] or not peer.get('port'):continue
             for binding in self.store.mission_list():
                 if not binding['enabled']:continue
                 key=(peer['uid'],binding['mission'])
@@ -207,150 +252,306 @@ class MeshTransport:
                 self.peers[uid]['authenticated_until']=time.monotonic()+45
 
     def _client_session(self,peer,group,mission,key):
+        auth_claim=False;owned=False
         try:
             if not self.store.mesh_enabled():return
+            self._phase.name="connect"
             with socket.create_connection((peer['address'],peer['port']),timeout=5) as sock:
-                sock.settimeout(20)
+                sock.settimeout(10)
+                if hasattr(self,"track"):self.track(sock)
+                self._phase.name="handshake"
                 ch=client_handshake(sock,base64.b64decode(group['key']),group['groupId'],self.store.device_uid(),peer['uid'])
+                if hasattr(self,'progress'):ch.on_progress=lambda:self.progress(sock)
+                self._phase.name='ping'
                 ch.send({'type':'TOKEN_PING','groupId':group['groupId'],'uid':self.store.device_uid()})
                 pong=ch.recv()
-                if pong.get('type')!='TOKEN_PONG' or pong.get('uid')!=peer['uid']:
+                if pong.get('type')!='TOKEN_PONG' or pong.get('uid')!=peer['uid'] or pong.get('groupId')!=group['groupId']:
                     raise ValueError('Invalid authenticated TOKEN_PONG')
                 self._auth(peer['uid'])
-                ch.send({'type':'MISSION_OPEN','missionId':mission})
+                getattr(self.store,'recognize_weather_publisher',lambda uid:False)(peer['uid'])
+                # Reserve only after secure PING/PONG. A busy local lease does not fail authentication.
+                with self.lock:
+                    if hasattr(self,"_dialing") and key in self._active_sessions:
+                        self._next_retry[key]=time.monotonic()+__import__('random').uniform(.5,1.5);return
+                    self._active_sessions.add(key);owned=True
+                if hasattr(self,'hub'):
+                    auth_claim=self.hub.admit_authenticated(peer['uid'],mission)
+                    if not auth_claim:return
+                self._phase.name='mission-open'
+                offer=valid_caps(peer.get('objectSync')) if getattr(self,'model',None) else {}
+                chat_offer=bool(supported(peer.get('chat')) and getattr(self,'chat_ready',lambda:False)() and not peer['uid'].startswith('veil-weather-'))
+                catalog_offer=bool(getattr(self,'model',None) and offer and not peer['uid'].startswith('veil-weather-') and not getattr(self.store,'weather_only',lambda:False)())
+                ch.send(dict(type='MISSION_OPEN',missionId=mission,**({'fileCatalog':1} if catalog_offer else {}),**({'meshModel':self.model} if getattr(self,'model',None) else {}),**({'objectSync':offer} if offer else {}),**({'chat':{'v':1},'chatCallsign':1,'chatJoinedMs':self.chat_relay.joined()} if chat_offer else {})))
                 response=ch.recv()
                 if response.get('type')=='MISSION_REJECT':
-                    with self.lock:self._next_retry[key]=time.monotonic()+(60 if response.get('reason')=='unavailable' else 3)
+                    with self.lock:self._next_retry[key]=time.monotonic()+(60 if response.get('reason')=='unavailable' else __import__('random').uniform(.5,1.5))
                     return
-                if response.get('type')!='MISSION_ACCEPT' or response.get('missionId')!=mission:
+                if response.get('type')!='MISSION_ACCEPT' or response.get('missionId')!=mission or (getattr(self,'model',None) and response.get('meshModel')!=self.model):
                     raise ValueError('MISSION_ACCEPT invalid')
-                local=self.store.summary(mission)
-                ch.send(local)
-                remote=ch.recv();self._validate_summary(remote,mission)
-                count_sent=self._send_ops(ch,mission,remote,local['highWater'])
+                sock.settimeout(120)
+                self._phase.name="summary"
+                caps=negotiated(offer,response.get('objectSync'));self._phase.caps=caps
+                self._phase.file_catalog=bool(catalog_offer and type(response.get('fileCatalog')) is int and response['fileCatalog']==1 and caps)
+                local=self._publisher_summary(self.store.catalog_summary(mission) if self._phase.file_catalog else self.store.summary(mission),peer['uid'])
+                if len(encoded({'type':'CHECKPOINT','highWater':local['highWater']}))>MAX_FRAME:raise ValueError('CHECKPOINT exceeds single-frame limit')
+                send_summary(ch,local,caps)
+                remote=receive_summary(ch,mission,caps,self._guard)
+                self._phase.name="send"
+                count_sent=self._send_ops(ch,mission,remote,local['highWater'],peer['uid'])
                 ch.send({'type':'CLIENT_DONE'})
+                self._phase.name="receive"
                 count_recv=self._receive_ops(ch,mission,remote,'SERVER_DONE')
+                self._phase.name='ack'
                 ch.send({'type':'CLIENT_ACK_DONE'})
+                if hasattr(self,'record_summary') and not self._phase.file_catalog:self.record_summary(peer['uid'],mission,remote)
                 self._success(peer['uid'],mission,count_sent,count_recv)
+                if chat_offer and supported(response.get('chat')):self.run_chat(ch,peer['uid'],True,type(response.get('chatCallsign')) is int and response['chatCallsign']==1,peer_cutoff=self.chat_relay.cutoff(response.get('chatJoinedMs')))
         except Exception as exc:
             self._failure(key,exc)
         finally:
-            with self.lock:self._active_sessions.discard(key)
+            if auth_claim:self.hub.release_authenticated(peer['uid'],mission)
+            if hasattr(self,"untrack") and "sock" in locals():self.untrack(sock)
+            with self.lock:
+                if owned:self._active_sessions.discard(key)
+                if hasattr(self,"_dialing"):self._dialing.discard(key)
+                elif not owned:self._active_sessions.discard(key)
 
-    def _server_session(self,sock,addr,gid):
-        uid=None;mission=None;key=None
+    def _server_session(self,sock,addr,gid,pre_read=False):
+        uid=None;mission=None;key=None;owned=False;auth_claim=False
         try:
             with sock:
+                if hasattr(self,"track"):self.track(sock)
                 group=self.store.group() if self.store.mesh_enabled() else None
                 if not group or group['groupId']!=gid:return
-                uid,ch=server_handshake(sock,base64.b64decode(group['key']),gid,self.store.device_uid())
+                self._phase.name="handshake"
+                uid,ch=server_handshake(sock,base64.b64decode(group['key']),gid,self.store.device_uid(),pre_read)
+                if hasattr(self,"progress"):ch.on_progress=lambda:self.progress(sock)
+                self._phase.name="ping"
                 ping=ch.recv()
                 if ping.get('type')!='TOKEN_PING' or ping.get('groupId')!=gid or ping.get('uid')!=uid:
                     raise ValueError('Authenticated ping mismatch')
-                ch.send({'type':'TOKEN_PONG','groupId':gid,'uid':self.store.device_uid()})
+                getattr(self.store,'recognize_weather_publisher',lambda uid:False)(uid)
+                file_offer=not getattr(self.store,'weather_only',lambda:False)() and type(ping.get('fileGet')) is int and ping['fileGet']==1 and getattr(self,'model',None) is not None
+                priority_offer=bool(hasattr(self,'priority_session') and type(ping.get('chatPriority')) is int and ping['chatPriority']==1 and self.chat_ready() and not uid.startswith('veil-weather-'))
+                ch.send(dict(type='TOKEN_PONG',groupId=gid,uid=self.store.device_uid(),**({'fileGet':1} if file_offer else {}),**({'chatPriority':1} if priority_offer else {}),**({'chatJoinCutoff':1} if priority_offer and type(ping.get('chatJoinCutoff')) is int and ping['chatJoinCutoff']==1 else {})))
                 self._auth(uid)
+                self._phase.name="mission-open"
                 hello=ch.recv()
+                if hello.get('type')=='CHAT_PRIORITY_OPEN':
+                    if not priority_offer or hello.get('meshId')!=gid or type(hello.get('v')) is not int or hello['v']!=1:return
+                    if not self.hub.promote_inbound('chat'):ch.send({'type':'CHAT_PRIORITY_BUSY','meshId':gid,'v':1});return
+                    peer_cutoff=self.chat_relay.cutoff(hello.get('joinedMs')) if type(ping.get('chatJoinCutoff')) is int and ping['chatJoinCutoff']==1 else None
+                    ch.send(dict(type='CHAT_PRIORITY_ACCEPT',meshId=gid,v=1,**({'joinedMs':self.chat_relay.joined()} if peer_cutoff is not None else {})))
+                    self.run_chat(ch,uid,False,True,priority=True,peer_cutoff=peer_cutoff);return
+                if hello.get('type')=='FILE_GET':
+                    if not file_offer:raise ValueError('FILE_GET not negotiated')
+                    if hasattr(self,'hub') and not self.hub.promote_inbound('file'):ch.send({'type':'FILE_UNAVAILABLE'});return
+                    sock.settimeout(120)
+                    self._serve_file(ch,gid,hello);return
                 if hello.get('type')!='MISSION_OPEN':return
                 mission=hello.get('missionId')
-                if not self.store.is_mission_enabled(mission):
+                if not self.store.is_mission_enabled(mission) or (getattr(self,'model',None) and (mission!=gid or hello.get('meshModel')!=self.model)):
                     ch.send({'type':'MISSION_REJECT','missionId':mission,'reason':'unavailable'});return
                 key=(uid,mission)
                 with self.lock:
-                    if key in self._active_sessions:
+                    if key not in self._active_sessions:self._active_sessions.add(key);owned=True
+                if not owned or (hasattr(self,'hub') and not self.hub.promote_inbound('mission')):
+                    ch.send({'type':'MISSION_REJECT','missionId':mission,'reason':'busy','retryAfterMs':1500});return
+                if hasattr(self,'hub'):
+                    auth_claim=self.hub.admit_authenticated(uid,mission)
+                    if not auth_claim:
                         ch.send({'type':'MISSION_REJECT','missionId':mission,'reason':'busy','retryAfterMs':1500});return
-                    self._active_sessions.add(key)
-                ch.send({'type':'MISSION_ACCEPT','missionId':mission})
-                remote=ch.recv();self._validate_summary(remote,mission)
-                local=self.store.summary(mission)
-                ch.send(local)
+                caps=accept_caps(hello.get('objectSync')) if getattr(self,'model',None) else {}
+                self._phase.caps=caps
+                self._phase.file_catalog=bool(type(hello.get('fileCatalog')) is int and hello['fileCatalog']==1 and caps and not uid.startswith('veil-weather-') and not getattr(self.store,'weather_only',lambda:False)())
+                chat_accept=bool(supported(hello.get('chat')) and getattr(self,'chat_ready',lambda:False)() and not uid.startswith('veil-weather-'))
+                ch.send(dict(type='MISSION_ACCEPT',missionId=mission,**({'fileCatalog':1} if self._phase.file_catalog else {}),**({'meshModel':self.model} if getattr(self,'model',None) else {}),**({'objectSync':caps} if caps else {}),**(dict({'chat':{'v':1}},**({'chatCallsign':1} if type(hello.get('chatCallsign')) is int and hello['chatCallsign']==1 else {}),**({'chatJoinedMs':self.chat_relay.joined()} if self.chat_relay.cutoff(hello.get('chatJoinedMs')) is not None else {})) if chat_accept else {})))
+                sock.settimeout(120)
+                self._phase.name='summary'
+                remote=receive_summary(ch,mission,caps,self._guard)
+                local=self._publisher_summary(self.store.catalog_summary(mission) if self._phase.file_catalog else self.store.summary(mission),uid)
+                if len(encoded({'type':'CHECKPOINT','highWater':local['highWater']}))>MAX_FRAME:raise ValueError('CHECKPOINT exceeds single-frame limit')
+                send_summary(ch,local,caps)
+                self._phase.name='receive'
                 nrecv=self._receive_ops(ch,mission,remote,'CLIENT_DONE')
-                nsent=self._send_ops(ch,mission,remote,local['highWater'])
+                self._phase.name='send'
+                nsent=self._send_ops(ch,mission,remote,local['highWater'],uid)
                 ch.send({'type':'SERVER_DONE'})
+                self._phase.name='ack'
                 ack=ch.recv()
                 if ack.get('type')!='CLIENT_ACK_DONE':raise ValueError('Missing CLIENT_ACK_DONE')
+                if hasattr(self,'record_summary') and not self._phase.file_catalog:self.record_summary(uid,mission,remote)
                 self._success(uid,mission,nsent,nrecv)
+                if chat_accept:self.run_chat(ch,uid,False,type(hello.get('chatCallsign')) is int and hello['chatCallsign']==1,peer_cutoff=self.chat_relay.cutoff(hello.get('chatJoinedMs')))
         except Exception as exc:
-            self.last_error='Mesh session failed ('+type(exc).__name__+'): '+str(exc)[:160]
+            if key and owned:self._failure(key,exc)
+            else:log.debug('Inbound Mesh session failed in %s: %s',getattr(self._phase,'name','handshake'),type(exc).__name__)
         finally:
-            if key:
+            if auth_claim:self.hub.release_authenticated(uid,mission)
+            if hasattr(self,"untrack"):self.untrack(sock)
+            if owned:
                 with self.lock:self._active_sessions.discard(key)
+
+    @__import__('contextlib').contextmanager
+    def open_selected_file(self,op):
+        mission=op['missionId'];oid=op['opId'];generation=getattr(self.store,'generation',None)
+        if not self.store.is_mission_enabled(mission) or getattr(self.store,'weather_only',lambda:False)():raise ValueError('Mesh unavailable for FILE download')
+        from contextlib import ExitStack
+        with ExitStack() as stack:
+            try:local=stack.enter_context(self.store.open_payload(oid))
+            except (ValueError,OSError):local=None
+            if local is not None:
+                yield local;return
+        group=self.store.group();uid=self.store.device_uid()
+        with self.lock:peers=[dict(p) for p in self.peers.values() if p.get('port')]
+        with tempfile.TemporaryFile(dir=self.store.root) as stage:
+            for peer in peers:
+                try:
+                    stage.seek(0);stage.truncate()
+                    with reserve(self.store.root,op['payloadSize']),socket.create_connection((peer['address'],peer['port']),timeout=8) as sock:
+                        sock.settimeout(30)
+                        ch=client_handshake(sock,base64.b64decode(group['key']),mission,uid,peer['uid'])
+                        ch.send(dict(type='TOKEN_PING',groupId=mission,uid=uid,fileGet=1));pong=ch.recv()
+                        if pong.get('type')!='TOKEN_PONG' or pong.get('uid')!=peer['uid'] or pong.get('groupId')!=mission or pong.get('fileGet')!=1:continue
+                        ch.send(dict(type='FILE_GET',missionId=mission,opId=oid,hash=op['payloadHash'],size=op['payloadSize']))
+                        frame=ch.recv();meta=frame.get('operation')
+                        from token_mesh_i660 import _catalog_identity
+                        if frame.get('type')!='OP_META' or not isinstance(meta,dict) or _catalog_identity(meta)!=_catalog_identity(op):continue
+                        reader=PayloadReader(meta,V6_LIMIT,stage)
+                        while True:
+                            if not self.store.is_mission_enabled(mission) or generation!=getattr(self.store,'generation',None):raise ValueError('Mesh changed during download')
+                            f=ch.recv()
+                            if f.get('type')=='OP_END':reader.end(f);break
+                            reader.chunk(f)
+                    stage.seek(0)
+                except (OSError,ValueError,EOFError):continue
+                current=self.store.catalog_heads(mission).get(op['uid'])
+                if not current or current['opId']!=oid or current['type']=='REMOVE':raise ValueError('FILE withdrawn during download')
+                yield stage;return
+        raise ValueError('No authorized peer currently retains the selected FILE')
+
+    def _serve_file(self,ch,mission,request):
+        if getattr(self.store,"weather_only",lambda:False)():ch.send({"type":"FILE_UNAVAILABLE"});return
+        self._guard()
+        if request.get('missionId')!=mission or not isinstance(request.get('opId'),str) or len(request['opId'])!=36:
+            raise ValueError('Invalid FILE request scope')
+        if not self.store.is_mission_enabled(mission) or getattr(self.store,'weather_only',lambda:False)():raise ValueError('Mesh unavailable for FILE retrieval')
+        # Release the query connection before streaming the retained payload.
+        with self.store._db() as db:
+            row=db.execute("SELECT metadata FROM ops WHERE mission=? AND op_id=? AND kind='FILE' AND type!='REMOVE'",(mission,request['opId'])).fetchone()
+        meta=json.loads(row[0]) if row else None
+        if not meta or request.get('hash')!=meta.get('payloadHash') or type(request.get('size')) is not int or request['size']!=meta.get('payloadSize'):
+            ch.send({'type':'FILE_UNAVAILABLE'});return
+        payload_size(meta,V6_LIMIT)
+        for key in ('missionName','serverIdentity','baseFp','resultFp'):meta.setdefault(key,'')
+        with self.store.open_payload(request['opId']) as stream:
+            send_payload(ch,meta,stream,V6_LIMIT,self._guard)
+
+    def _publisher_summary(self,summary,uid):
+        # VEIL weather publishers must never be offered foreign journal state.
+        weather=getattr(self.store,'weather_only',lambda:False)()
+        if not weather and not uid.startswith('veil-weather-'):return summary
+        valid=lambda origin: origin==uid and uid.startswith('veil-weather-')
+        return dict(summary,heads=[h for h in summary['heads'] if valid(h['origin']) and h['kind'] in ('POINT','AREA')],highWater={k:v for k,v in summary['highWater'].items() if valid(k)})
 
     def _validate_summary(self,summary,mission):
         if summary.get('type')!='SUMMARY' or not isinstance(summary.get('highWater'),dict) or not isinstance(summary.get('heads'),list):
             raise ValueError('Malformed SUMMARY')
         if len(summary['highWater'])>2000 or len(summary['heads'])>5000:
             raise ValueError('Oversize SUMMARY')
+        if any(not isinstance(k,str) or not 1<=len(k)<=256 or type(v) is not int or not 0<=v<=9223372036854775807 for k,v in summary['highWater'].items()):raise ValueError('Malformed high-water sequence')
         for h in summary['heads']:
             if not isinstance(h,dict) or h.get('missionId')!=mission:
                 raise ValueError('Foreign Mission head')
+            if h.get('kind') not in ('POINT','ROUTE','AREA','FILE') or any(not isinstance(h.get(k),str) or not 1<=len(h[k])<=512 for k in ('uid','origin','opId','hash')) or type(h.get('rev')) is not int or h['rev']<0:
+                raise ValueError('Malformed summary head')
 
-    def _send_ops(self,ch,mission,summary,checkpoint_high):
+    def _guard(self):
+        if not self.store.mesh_enabled():raise ValueError('Mesh disabled during session')
+        if hasattr(self.store,'generation') and getattr(self.store.session,'generation',self.store.generation)!=self.store.generation:raise ValueError('Retired session')
+
+    def _send_ops(self,ch,mission,summary,checkpoint_high,peer_uid=None):
+        limit=legacy_limit(getattr(self._phase,'caps',{}))
+        catalog=bool(getattr(self._phase,'file_catalog',False))
         operations=self.store.operations_for_peer(mission,summary)
+        if catalog:operations=[op for op in operations if op['kind']!='FILE']
+        if getattr(self.store,'weather_only',lambda:False)() or (peer_uid and peer_uid.startswith('veil-weather-')):
+            operations=[]
+            checkpoint_high={k:v for k,v in checkpoint_high.items() if k==peer_uid and k.startswith('veil-weather-')}
+            catalog=False
+        checkpoint={'type':'CHECKPOINT','highWater':{} if catalog else checkpoint_high}
+        if len(encoded(checkpoint))>MAX_FRAME:raise ValueError('CHECKPOINT exceeds single-frame limit')
+        if getattr(self,'model',None) and not catalog and any(op['kind']=='FILE' for op in operations):raise ValueError('Peer requires metadata-only FILE catalog update')
+        for op in operations:
+            payload_size(json.loads(op['metadata']),limit)
         sent=0
         for op in operations:
-            if not self.store.mesh_enabled():raise ValueError('Mesh disabled during send')
-            data=bytes(op['payload'])
+            self._guard()
             meta=json.loads(op['metadata'])
-            meta['missionName']=meta.get('missionName','')
-            meta['serverIdentity']=meta.get('serverIdentity','')
-            meta['baseFp']=meta.get('baseFp','')
-            meta['resultFp']=meta.get('resultFp','')
-            meta['payload']=''
-            ch.send({'type':'OP_META','operation':meta})
-            for index,start in enumerate(range(0,len(data),MAX_CHUNK)):
-                if index % 8 == 0 and not self.store.mesh_enabled():raise ValueError('Mesh disabled during send')
-                ch.send({'type':'OP_CHUNK','index':index,'data':base64.b64encode(data[start:start+MAX_CHUNK]).decode('ascii')})
-            ch.send({'type':'OP_END','id':op['op_id'],'hash':op['payload_hash'],'size':len(data)})
+            for key in ('missionName','serverIdentity','baseFp','resultFp'):meta.setdefault(key,'')
+            with self.store.open_payload(op['op_id']) as stream:
+                send_payload(ch,meta,stream,limit,self._guard)
             sent+=1
-        ch.send({'type':'CHECKPOINT','highWater':checkpoint_high})
+        if catalog:
+            for meta in self.store.catalog_pending(mission,summary):
+                self._guard();ch.send(dict(type='FILE_META',operation=meta));sent+=1
+        ch.send(checkpoint)
         return sent
 
     def _receive_ops(self,ch,mission,summary,done):
-        received=0
-        pending=None;chunks=[];size=0;index=0
-        checkpoint=None
-        while True:
-            if not self.store.mesh_enabled():raise ValueError('Mesh disabled during receive')
-            frame=ch.recv()
-            typ=frame.get('type')
-            if typ==done:
-                if pending is not None:raise ValueError('Premature mission phase completion')
-                if checkpoint:
-                    self.store.adopt_checkpoint(mission,checkpoint,summary)
-                return received
-            if typ=='CHECKPOINT':
-                if pending is not None or checkpoint is not None:raise ValueError('Invalid checkpoint placement')
-                checkpoint=frame.get('highWater')
-                if not isinstance(checkpoint,dict):raise ValueError('Malformed checkpoint')
-                continue
-            if typ=='OP_META':
-                if pending is not None or checkpoint is not None:raise ValueError('Truncated operation')
-                pending=frame.get('operation')
-                if not isinstance(pending,dict) or pending.get('missionId')!=mission:
-                    raise ValueError('Foreign Mission operation')
-                if type(pending.get('payloadSize')) is not int or not 0<=pending['payloadSize']<=MAX_PAYLOAD:
-                    raise ValueError('Invalid advertised payload length')
-                chunks=[];size=0;index=0
-                continue
-            if typ=='OP_CHUNK':
-                if pending is None or frame.get('index')!=index or not isinstance(frame.get('data'),str):
-                    raise ValueError('Invalid OP_CHUNK order')
-                chunk=base64.b64decode(frame['data'],validate=True)
-                if len(chunk)>MAX_CHUNK or size+len(chunk)>pending['payloadSize']:
-                    raise ValueError('Invalid OP_CHUNK size')
-                chunks.append(chunk);size+=len(chunk);index+=1
-                continue
-            if typ=='OP_END':
-                if pending is None:raise ValueError('Unexpected OP_END')
-                if frame.get('id')!=pending.get('opId') or frame.get('hash')!=pending.get('payloadHash') or frame.get('size')!=pending.get('payloadSize'):
-                    raise ValueError('Inconsistent OP_END metadata')
-                if size!=pending['payloadSize']:raise ValueError('Truncated operation payload')
-                data=b''.join(chunks)
-                result=self.store.receive(pending,data)
-                if not result['duplicate']:received+=1
-                pending=None;chunks=[];size=0;index=0
-                continue
-            raise ValueError('Unexpected Token Mesh record '+str(typ)[:60])
+        received=0;pending=None;reader=None;stage=None;reserved=False;reservation=None;checkpoint=None
+        limit=legacy_limit(getattr(self._phase,'caps',{}))
+        try:
+            while True:
+                self._guard();frame=ch.recv();typ=frame.get('type')
+                if typ==done:
+                    if pending is not None or checkpoint is None:raise ValueError('Premature mission phase completion')
+                    if getattr(self._phase,'file_catalog',False):
+                        if checkpoint:raise ValueError('Catalog session cannot advance verified checkpoint')
+                        self.store.catalog_validate_heads(mission,summary)
+                        self.store.adopt_checkpoint(mission,{},dict(summary,heads=[h for h in summary['heads'] if h['kind']!='FILE']))
+                    else:self.store.adopt_checkpoint(mission,checkpoint,summary)
+                    return received
+                if typ=='CHECKPOINT':
+                    if pending is not None or checkpoint is not None:raise ValueError('Invalid checkpoint placement')
+                    checkpoint=frame.get('highWater')
+                    if not isinstance(checkpoint,dict):raise ValueError('Malformed checkpoint')
+                    continue
+                if checkpoint is not None:raise ValueError('Unexpected record after checkpoint')
+                if typ=='FILE_META':
+                    if not getattr(self._phase,'file_catalog',False) or pending is not None:raise ValueError('Unexpected FILE metadata')
+                    self.store.catalog_observe(mission,frame.get('operation'));received+=1
+                    continue
+                if typ=='OP_META':
+                    if pending is not None:raise ValueError('Truncated operation')
+                    pending=frame.get('operation')
+                    if not isinstance(pending,dict) or pending.get('missionId')!=mission:raise ValueError('Foreign Mission operation')
+                    if hasattr(self.store,'_weather_guard'):self.store._weather_guard(pending)
+                    if getattr(self,'model',None) and pending.get('kind')=='FILE':raise ValueError('FILE payload forbidden in catalog reconciliation')
+                    size=payload_size(pending,limit)
+                    if pending.get('kind')!='FILE' and size>MAX_PAYLOAD:raise ValueError('Native XML payload exceeds local bound')
+                    if size>MAX_PAYLOAD:
+                        reserved=LARGE_RECEIVE.acquire(False)
+                        if not reserved:raise ValueError('Large payload receive slots busy; retry')
+                    ticket=reserve(self.store.root,size);ticket.__enter__();reservation=ticket
+                    stage=tempfile.TemporaryFile(dir=self.store.root)
+                    reader=PayloadReader(pending,limit,stage)
+                elif typ=='OP_CHUNK':
+                    if reader is None:raise ValueError('Unexpected OP_CHUNK')
+                    reader.chunk(frame)
+                elif typ=='OP_END':
+                    if reader is None:raise ValueError('Unexpected OP_END')
+                    reader.end(frame);self._guard();stage.seek(0)
+                    result=self.store.receive_stream(pending,stage)
+                    if not result['duplicate']:received+=1
+                    stage.close();stage=None;pending=None;reader=None
+                    if reservation:reservation.__exit__(None,None,None);reservation=None
+                    if reserved:LARGE_RECEIVE.release();reserved=False
+                else:raise ValueError('Unexpected Token Mesh record '+str(typ)[:60])
+        finally:
+            if stage is not None:stage.close()
+            if reservation:reservation.__exit__(None,None,None)
+            if reserved:LARGE_RECEIVE.release()
 
     def _success(self,uid,mission,sent,received):
         self.last_success={'peer':uid,'mission':mission,'sent':sent,'received':received,'time':int(time.time())}

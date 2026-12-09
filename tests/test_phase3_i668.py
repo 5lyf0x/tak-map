@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class Dummy:
  def __init__(self):
   self.lock=threading.RLock();self.config={'enabled':False}
-  self.nodes={'a':{'nodeId':'a','host':'192.168.1.10','port':8080,'apiSubscribed':False}}
+  self.nodes={'a':{'nodeId':'a','host':'198.51.100.10','port':8080,'apiSubscribed':False}}
   self.objects={}
 class DummyAPI:
  def __init__(self):

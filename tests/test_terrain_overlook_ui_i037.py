@@ -1,0 +1,21 @@
+"""Actual Terrain Overlook DOM, worker, and source ordering; offline provider fixtures."""
+from pathlib import Path
+import shutil
+from playwright.sync_api import sync_playwright
+ROOT=Path(__file__).resolve().parents[1]
+
+def test_overlook_ndm_priority_ui_save_and_cancel():
+    script=(ROOT/'assets/tak-map-terrain-overlook-i037.js').read_text()
+    with sync_playwright() as p:
+        b=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox']);page=b.new_page(viewport={'width':1280,'height':800});page.set_content('<button id="tool3d">Terrain</button>');errors=[];page.on('pageerror',lambda e:errors.append((str(e),e.stack)))
+        page.evaluate('''source=>{const NativeWorker=window.Worker;window.Worker=class extends NativeWorker{constructor(){super(URL.createObjectURL(new Blob([source],{type:'text/javascript'})))}};window.activeMapTool='move';window.setActiveMapTool=t=>activeMapTool=t;window.state={imported:true};window.shape={uid:'s',name:'Test shape',kind:'shape',geometry:'polygon',coords:[[34,-118],[34,-117.996],[34.003,-117.996],[34.003,-118]]};window.importedFeatures=()=>[shape];window.dataSyncCategory=()=> 'Shapes / Areas';window.calls=[];window.saved=[];window.pans=[];window.markers=[];window.map={panTo:p=>pans.push(p)};window.L={DomEvent:{stopPropagation(){}},layerGroup:()=>({addTo(){markers=[];return this},remove(){}}),circle:()=>({addTo(){return this}}),marker:(c,o)=>({addTo(){markers.push(this);return this},on(n,f){this.click=f;return this}}),divIcon:o=>o};window.TakMapOverlookLocalI037={load:async()=>[{id:'local',bounds:[-118,34,-117.996,34.003],resolution_m:5}],sample:()=>{calls.push('local');return 1}};window.TakMapIconRegistryI572={saveOverlookPoint:async p=>{saved.push(p);return {ok:true}}};window.fetch=async (url,opts={})=>{calls.push(String(url));let out;if(String(url).includes('terrain-catalog'))out={ok:true,datasets:[{id:'n',bounds:[-119,33,-117,35],resolution_m:5}]};else if(String(url).includes('/sample')){let req=JSON.parse(opts.body);if(req.dataset_id!=='n')throw Error('wrong dataset');out={ok:true,dataset_ids:['n'],elevations:req.points.map(([lat,lon])=>{let x=(lon+118)*92288,y=(lat-34)*111320;let h=(cx,cy,z)=>Math.max(0,z-Math.max(0,Math.hypot(x-cx,y-cy)-26)*.4);return 100+Math.max(h(100,100,45),h(270,230,25))})}}else throw Error('unexpected streamed terrain request '+url);return new Response(JSON.stringify(out),{status:200})}}''',script)
+        page.add_script_tag(content=script);page.locator('#toolOverlookI037').click();page.locator('[data-action=pick]').click();page.locator('[data-action=shape]').click();page.locator('#overlookSepI041').focus();page.keyboard.press('Home');page.locator('[data-action=analyze]').click();page.wait_for_selector('.ov-result',timeout=15000)
+        # i041: the two actual summits, not arbitrary flat shoulders, are returned.
+        assert page.locator('.ov-result').count()==2;assert page.evaluate("calls.every(c=>c.includes('ndm/elevation'))")
+        elevations=page.locator('.ov-focus b').all_inner_texts();assert elevations[:2]==['476 ft','410 ft'],elevations
+        page.locator('.ov-focus').last.click();assert page.evaluate('pans.length')==0
+        page.evaluate('markers[0].click({originalEvent:{}})');assert page.evaluate('pans.length')==0
+        page.locator('.ov-center').first.click();assert page.evaluate('pans.length')==1
+        page.locator('[data-action=collapse]').click();assert page.locator('.ov-body').count()==0;page.locator('[data-action=collapse]').click();assert page.locator('.ov-result').count()==2
+        page.locator('[data-action=names]').click();assert page.locator('[data-name="1"]').input_value()=='Terrain Overlook 01';page.locator('[data-name="1"]').fill('Custom Peak');page.locator('[data-action=save]').click();page.wait_for_function('saved.length===2');page.wait_for_selector('.ov-result');assert page.evaluate('saved[0].name')=='Custom Peak';assert page.evaluate('saved.every(p=>p.analysis.source==="NDM" && p.analysis.mode==="Peaks" && p.analysis.minimum_separation_m===30.48)')
+        assert page.locator('[data-action=names]').is_disabled();page.locator('[data-action=done]').click();assert page.locator('#terrainOverlookI037').is_hidden();assert not errors,errors;b.close()

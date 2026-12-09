@@ -1,0 +1,20 @@
+from pathlib import Path
+import shutil
+from playwright.sync_api import sync_playwright
+
+def test_persistent_floating_chat_and_minimized_private_group():
+    with sync_playwright() as p:
+        b=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox']);page=b.new_page(viewport={'width':1100,'height':850});page.set_content('<div id="tokenMeshCardI660"></div>');page.bring_to_front()
+        page.evaluate('''()=>{const mid='11111111-1111-4111-8111-111111111111', own='a'.repeat(64),peer='b'.repeat(64),dm='d:'+mid+':'+own+':'+peer,group='m:'+mid;window.calls=[];window.rows=[];window.peer=peer;window.pref={x:650,y:200,width:400,height:460,collapsed:false};window.addMsg=(kind,id)=>rows.push({id:id.repeat(64),conversationId:kind==='direct'?dm:group,endpointId:peer,seq:rows.length+1,createdAtMs:Date.now(),text:kind+' message '+id,incoming:true,audience:kind,recipient:kind==='direct'?own:null,callsign:'Peer',verified:true,read:false});window.fetch=async(path,opts)=>{const u=new URL(path,'https://fixture.invalid'),body=opts?.body?JSON.parse(opts.body):null,j={ok:true};if(u.pathname.endsWith('/status'))j.memberships=[{meshId:mid,name:'Field',enabled:true}];if(u.pathname.endsWith('/chat')){await new Promise(r=>setTimeout(r,80));Object.assign(j,{endpointId:own,fingerprint:'f'.repeat(64),endpoints:[{endpointId:peer,callsign:'Peer',verified:true,blocked:false}],messages:rows.filter(m=>m.conversationId===u.searchParams.get('conversationId')),nextCursor:null,unread:rows.filter(m=>!m.read).length,preferences:pref})}if(u.pathname.endsWith('/chat-read')){calls.push(body);rows=rows.map(m=>body.ids.includes(m.id)&&m.conversationId===body.conversationId?{...m,read:true}:m)}if(u.pathname.endsWith('/chat-preferences'))pref=body.preferences;return {ok:true,json:async()=>j}}}''')
+        page.add_script_tag(path=str(Path(__file__).resolve().parents[1]/'assets/tak-map-chat-i016.js'))
+        panel=page.locator('#meshChatI016');toggle=page.locator('#meshChatToggleI034');assert panel.is_visible();assert panel.evaluate("e=>e.classList.contains('collapsed')");assert page.locator('#tokenMeshCardI660 button').count()==0
+        page.wait_for_function("document.querySelector('#meshChatI016').style.width==='400px'");assert panel.bounding_box()['height']<80
+        page.evaluate("addMsg('direct','1');addMsg('group','2')");page.wait_for_timeout(700);assert page.evaluate('calls.length')==0
+        toggle.click();page.get_by_text('group message 2',exact=True).wait_for();page.wait_for_function("calls.some(c=>c.ids.includes('2'.repeat(64)))");assert page.evaluate("calls.every(c=>!c.ids.includes('1'.repeat(64)))")
+        page.get_by_label('Recipient').select_option('b'*64);page.get_by_text('direct message 1',exact=True).wait_for();toggle.click();page.wait_for_timeout(700);assert page.evaluate("calls.every(c=>!c.ids.includes('1'.repeat(64)))")
+        page.evaluate("addMsg('direct','3')");page.wait_for_timeout(600);assert page.evaluate("calls.every(c=>!c.ids.includes('3'.repeat(64)))")
+        toggle.click();page.get_by_text('direct message 3',exact=True).wait_for();page.wait_for_function("calls.some(c=>c.ids.includes('3'.repeat(64)))");assert page.evaluate("calls.every(c=>c.visibility.version===1&&c.visibility.dwellMs>=300&&c.visibility.viewId.length===32)")
+        start=panel.bounding_box();head=panel.locator('header strong').bounding_box();page.mouse.move(head['x']+10,head['y']+5);page.mouse.down();page.mouse.move(head['x']-70,head['y']-25,steps=5);page.mouse.up();moved=panel.bounding_box();assert moved['x']<start['x']-50
+        h=panel.locator('.resizeTop').bounding_box();page.mouse.move(h['x']+h['width']/2,h['y']+3);page.mouse.down();page.mouse.move(h['x']+h['width']/2,h['y']+83,steps=5);page.mouse.up();end=panel.bounding_box();assert abs(end['height']-moved['height']+80)<3;assert abs(end['y']+end['height']-moved['y']-moved['height'])<3
+        toggle.click();assert panel.bounding_box()['height']<80;toggle.click();assert abs(panel.bounding_box()['height']-end['height'])<3
+        b.close()

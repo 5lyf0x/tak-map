@@ -2,7 +2,7 @@
 (function (window, document) {
   'use strict';
 
-  const VERSION = 'i654';
+  const VERSION = 'i011';
   const PANEL_ID = 'takMapContextSidebarI572';
   const BODY_ID = 'takMapContextSidebarBodyI572';
   const state = {
@@ -262,6 +262,24 @@
 
       @media(max-width:900px){#${PANEL_ID}{width:min(380px,calc(100% - 22px));right:11px}}
       @media(max-height:760px){#${PANEL_ID}{width:min(390px,calc(100% - 22px))}#${BODY_ID} .point-body-i556{gap:5px!important;padding:6px 8px!important}#${BODY_ID} .point-source-strip-i556{padding:5px 6px!important}#${BODY_ID} .point-control-i556{height:30px!important}#${BODY_ID} textarea.point-control-i556{height:42px!important;min-height:42px!important}#${BODY_ID} .point-symbol-stage-i556{width:48px!important;height:48px!important}#${BODY_ID} .point-symbol-stage-i556 img{width:46px!important;height:46px!important}}
+
+      /* i021: common action buttons, scoped to right-hand object details. */
+      #${PANEL_ID} #${BODY_ID}{padding-bottom:16px!important}
+      #${PANEL_ID} #${BODY_ID} :is(.tak-context-publish-actions-i021,.tak-context-delete-row-i572,.tak-context-route-edit-row-i667,.tak-context-route-actions-i668){box-sizing:border-box!important;width:100%!important;margin:0!important;padding:8px 16px 0!important;gap:8px!important;align-items:stretch!important}
+      #${PANEL_ID} #${BODY_ID} .tak-context-publish-actions-i021,#${PANEL_ID} #${BODY_ID} .tak-context-route-actions-i668{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      #${PANEL_ID} #${BODY_ID} .tak-v322-inner{padding-left:16px!important;padding-right:16px!important;padding-bottom:0!important}
+      #${PANEL_ID} #${BODY_ID} .point-popup-body-i556{padding-left:16px!important;padding-right:16px!important;padding-bottom:0!important}
+      #${PANEL_ID} #${BODY_ID} .tak-shape-edit-toggle-i639{margin:8px 0 0!important}
+      #${PANEL_ID} #${BODY_ID} :is(.tak-v322-actions,.popup-edit-actions,.tak-shape-edit-actions-i640,.point-popup-actions-i556,.tak-context-delete-actions-i572){gap:8px!important;margin-top:8px!important;padding-top:0!important;padding-bottom:0!important}
+      #${PANEL_ID} #${BODY_ID} .tak-details-data-i011{box-sizing:border-box!important;padding:12px 16px 0!important}
+      #${PANEL_ID} #${BODY_ID} button:not(.point-popup-copy-i572):not(.point-close-i556):not([aria-label="Close"]):not([aria-label="Close details"]){box-sizing:border-box!important;min-height:36px!important;height:auto!important;min-width:0!important;max-width:100%!important;padding:0 8px!important;border:1px solid #b8c1c8!important;border-radius:8px!important;background:linear-gradient(180deg,#e0e5e8,#aeb7be)!important;color:#111920!important;font-size:14px!important;font-weight:600!important;line-height:1.15!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;letter-spacing:0!important;text-align:center!important;vertical-align:middle!important;box-shadow:none!important;cursor:pointer}
+      #${PANEL_ID} #${BODY_ID} button:not(.point-popup-copy-i572):not(.point-close-i556):not([aria-label="Close"]):hover{filter:brightness(1.07)!important}
+      #${PANEL_ID} #${BODY_ID} button:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
+      #${PANEL_ID} #${BODY_ID} button:disabled{opacity:.55!important;cursor:not-allowed!important;filter:none!important}
+      #${PANEL_ID} #${BODY_ID} :is(.tak-context-publish-actions-i021,.tak-context-route-actions-i668,.tak-context-delete-row-i572,.tak-context-route-edit-row-i667) button{width:100%!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+      #${PANEL_ID} #${BODY_ID} :is(.tak-context-publish-actions-i021,.tak-context-route-actions-i668,.tak-context-delete-row-i572,.tak-context-route-edit-row-i667) button[style*="display: none"]{display:none!important}
+      #${PANEL_ID} #${BODY_ID} .mesh-detail-actions-i012{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding:0!important;margin:8px 0 0!important}
+      #${PANEL_ID} #${BODY_ID} .tak-details-data-i011>button{display:flex;align-items:center;justify-content:center;width:100%;margin-top:8px!important}
     `;
     document.head.appendChild(style);
   }
@@ -478,6 +496,8 @@
       remarks: text(object.remarks || object.notes || object.description), added: text(object.added || object.created || object.time || object.timestamp || object.updated),
       style: [object.color, object.fill_color, object.opacity, object.fill_opacity, object.weight, object.line_style],
       major: object.major_m_i636, minor: object.minor_m_i636, angle: object.angle_deg_i636, closed: object.shape_closed_i636,
+      symbol: [object.iconsetpath,object.iconset_path,object.iconsetPath,object.sidc,object.mil2525_name,object.properties?.iconsetpath,object.properties?.sidc,object.native_properties_i007?.symbol,object.native_display_i007?.sidc],
+      altitude: object.altitudeSpec||object.properties?.altitudeSpec||object.hae,
       deleteSupported: object.delete_supported, deleteReason: object.delete_unavailable_reason,
     };
     try { return JSON.stringify(fields); } catch (_) { return String(fields.key || ''); }
@@ -554,12 +574,14 @@
 
   function formatDistanceMeters(meters) {
     if (!finite(meters) || Number(meters)<=0) return '';
+    if(window.TakMapUserSettingsI045?.loaded)return window.TakMapUserSettingsI045.distance(meters);
     meters=Number(meters); if (measurementSystem()==='us') { const feet=meters*3.280839895; return feet>=5280?`${numberFmt(feet/5280,2)} mi`:`${numberFmt(feet,feet<100?1:0)} ft`; }
     return meters>=1000?`${numberFmt(meters/1000,2)} km`:`${numberFmt(meters,meters<100?1:0)} m`;
   }
 
   function formatAreaMeters(area) {
     if (!finite(area) || Number(area)<=0) return '';
+    if(window.TakMapUserSettingsI045?.loaded)return window.TakMapUserSettingsI045.area(area);
     area=Number(area); if (measurementSystem()==='us') { const sqft=area*10.763910417, acres=area/4046.8564224, sqmi=area/2589988.110336; if (sqmi>=1) return `${numberFmt(sqft,0)} sq ft · ${numberFmt(sqmi,2)} sq mi`; if (acres>=0.1) return `${numberFmt(sqft,0)} sq ft · ${numberFmt(acres,2)} ac`; return `${numberFmt(sqft,0)} sq ft`; }
     const ha=area/10000, sqkm=area/1e6; if (sqkm>=1) return `${numberFmt(area,0)} m² · ${numberFmt(sqkm,2)} km²`; if (ha>=0.1) return `${numberFmt(area,0)} m² · ${numberFmt(ha,2)} ha`; return `${numberFmt(area,0)} m²`;
   }
@@ -627,21 +649,23 @@
     if(notesRow&&notesRow.parentNode===table)table.appendChild(notesRow);
   }
 
+  function explicitShapeTypeI022(o){const p=o?.properties||o?.props||{};return String(o?.shape_type||p.shape_type||o?.shape_kind_i636||o?.category||o?.geometry||'').toLowerCase()}
   function shapeKindI639(object){
-    const cot=text(object&&(object.cot_type||object.type)).toLowerCase();
-    const kind=text(object&&(object.shape_kind_i636||object.shape_type||object.category||object.geometry)).toLowerCase();
-    if(cot==='u-d-r'||/rect|square/.test(kind))return 'rectangle';
+    const cot=text(object&&(object.cot_type||object.type)).toLowerCase(),kind=explicitShapeTypeI022(object);
     if(cot==='u-d-c-c'||cot==='u-r-b-c-c'||/circle/.test(kind))return 'circle';
     if(cot==='u-d-c-e'||/ellipse/.test(kind))return 'ellipse';
-    if(cot==='u-d-f'||cot==='u-d-f-m'||/freehand|telestrat|line/.test(kind))return 'freeform';
+    if(cot==='u-d-r'||/rect|square/.test(kind))return 'rectangle';
+    if(cot==='u-d-f'||cot==='u-d-f-m'||/freehand|freeform|telestrat|line/.test(kind))return 'freeform';
     return 'polygon';
   }
+  function squareI022(o,pts){const p=o?.properties||o?.props||{},k=String(o?.shape_type||p.shape_type||'').toLowerCase();if(k.includes('square'))return true;if(k.includes('rectangle'))return false;if(pts.length<4)return false;const d=pts.slice(0,4).map((p,i)=>haversineMeters(p,pts[(i+1)%4]));return Math.min(...d)>0&&Math.max(...d)/Math.min(...d)<1.015}
+  function constrainedCornerI022(pts,index,newPoint,square){const i=index%4,o=(i+2)%4,a=(i+1)%4,b=(i+3)%4,origin=pts[o],av=xyFromI639(origin,pts[a]),bv=xyFromI639(origin,pts[b]),dv=xyFromI639(origin,newPoint),u=norm2I639(av);let v=[-u[1],u[0]];if(v[0]*bv[0]+v[1]*bv[1]<0)v=v.map(x=>-x);let x=Math.max(.01,dv[0]*u[0]+dv[1]*u[1]),y=Math.max(.01,dv[0]*v[0]+dv[1]*v[1]);if(square)x=y=Math.max(.01,(x+y)/2);const out=pts.slice(0,4);out[a]=llFromI639(origin,[u[0]*x,u[1]*x]);out[b]=llFromI639(origin,[v[0]*y,v[1]*y]);out[i]=llFromI639(origin,[u[0]*x+v[0]*y,u[1]*x+v[1]*y]);return out}
   function cloneI639(value){try{return JSON.parse(JSON.stringify(value))}catch(_){return value}}
   function normalizePointI639(p){if(Array.isArray(p)&&finite(p[0])&&finite(p[1]))return [Number(p[0]),Number(p[1])];if(p&&finite(p.lat)&&finite(p.lng!=null?p.lng:p.lon))return [Number(p.lat),Number(p.lng!=null?p.lng:p.lon)];return null}
   function shapePointsFromI640(object,layer){
     let pts=[];try{pts=flattenCoords(object&&(object.coords||object.points||object.coordinates||object.geometry&&object.geometry.coordinates),[])}catch(_){}
     if(!pts.length&&layer)try{if(typeof layer.getLatLngs==='function')pts=flattenCoords(layer.getLatLngs(),[])}catch(_){}
-    return pts.map(normalizePointI639).filter(Boolean);
+    const out=pts.map(normalizePointI639).filter(Boolean);if(out.length>2&&haversineMeters(out[0],out[out.length-1])<.001)out.pop();return out;
   }
   function activeShapeObjectI640(){return state.shapeEdit.active&&state.shapeEdit.draft?state.shapeEdit.draft:(state.selected&&state.selected.object)}
   function currentShapePointsI639(){const o=activeShapeObjectI640();return shapePointsFromI640(o,state.shapeEdit.active?null:(state.selected&&state.selected.layer))}
@@ -668,7 +692,7 @@
   }
   function makeShapeDraftI640(object){
     const o=object||{},coords=shapePointsFromI640(o,state.selected&&state.selected.layer);
-    return {coords:cloneI639(coords),lat:o.lat,lon:o.lon,major_m_i636:o.major_m_i636,minor_m_i636:o.minor_m_i636,angle_deg_i636:o.angle_deg_i636,name:o.name,callsign:o.callsign,notes:o.notes,remarks:o.remarks,shape_kind_i636:o.shape_kind_i636,shape_type:o.shape_type,shape_closed_i636:o.shape_closed_i636,category:o.category,geometry:o.geometry,kind:o.kind,cot_type:o.cot_type,type:o.type,uid:o.uid,cot_uid:o.cot_uid,event_uid:o.event_uid,id:o.id,is_mission_object:o.is_mission_object,mission_memberships:cloneI639(o.mission_memberships||[]),mission_names:cloneI639(o.mission_names||[]),mission_name:o.mission_name,mission:o.mission,raw_cot_i636:o.raw_cot_i636};
+    const k=shapeKindI639(o),p=o.properties||o.props||{},c=(k==='circle'||k==='ellipse')&&coords.length?coords.reduce((a,x)=>[a[0]+x[0]/coords.length,a[1]+x[1]/coords.length],[0,0]):null,center=(()=>{if(k!=='circle'&&k!=='ellipse')return null;let v=p.center;try{if(typeof v==='string')v=JSON.parse(v)}catch(_){}return Array.isArray(v)&&v.length===2&&v.every(x=>Number.isFinite(Number(x)))?[Number(v[1]),Number(v[0])]:c})();const native=Number(o.major_m_i636)>0&&finite(o.lat)&&finite(o.lon);const ll=native?[Number(o.lat),Number(o.lon)]:center;const radii=ll?coords.map(x=>haversineMeters(ll,x)):[];const major=Number(o.major_m_i636)||Number(p.circle_radius_m_i020)||Math.max(0,...radii),minor=k==='circle'?major:(Number(o.minor_m_i636)||(radii.length?Math.min(...radii):undefined));const angle=Number.isFinite(Number(o.angle_deg_i636))?Number(o.angle_deg_i636):(ll&&radii.length?bearing360I639(ll,coords[radii.indexOf(Math.max(...radii))]):0);return {coords:cloneI639(coords),lat:ll?ll[0]:o.lat,lon:ll?ll[1]:o.lon,major_m_i636:major,minor_m_i636:minor,angle_deg_i636:angle,name:o.name,callsign:o.callsign,notes:o.notes,remarks:o.remarks,shape_kind_i636:o.shape_kind_i636,shape_type:squareI022(o,coords)&&k==='rectangle'?'square':explicitShapeTypeI022(o),shape_closed_i636:o.shape_closed_i636,category:o.category,geometry:o.geometry,kind:o.kind,cot_type:o.cot_type,type:o.type,uid:o.uid,cot_uid:o.cot_uid,event_uid:o.event_uid,id:o.id,is_mission_object:o.is_mission_object,mission_memberships:cloneI639(o.mission_memberships||[]),mission_names:cloneI639(o.mission_names||[]),mission_name:o.mission_name,mission:o.mission,raw_cot_i636:o.raw_cot_i636};
   }
   function snapshotShapeI639(){const o=state.selected&&state.selected.object;if(!o)return null;return makeShapeDraftI640(o)}
   function markShapeDirtyI640(){if(!state.shapeEdit.active)return;state.shapeEdit.dirty=true;state.shapeEdit.revision=Number(state.shapeEdit.revision||0)+1}
@@ -683,7 +707,7 @@
     if(!state.selected)return;for(const layer of activeShapeLayersI640())applyDraftToLayerI640(layer);state.selected.center=shapeCenterI639(activeShapeObjectI640());
   }
   function setShapePointsI639(points){const o=state.shapeEdit.active&&state.shapeEdit.draft?state.shapeEdit.draft:(state.selected&&state.selected.object);if(!o)return;o.coords=points.map(p=>[Number(p[0]),Number(p[1])]);const pts=shapePointsFromI640(o,null);if(pts.length){o.lat=pts.reduce((a,p)=>a+p[0],0)/pts.length;o.lon=pts.reduce((a,p)=>a+p[1],0)/pts.length;}markShapeDirtyI640();updateLayerGeometryI639()}
-  function setEllipseGeometryI639(center,major,minor,angle){const o=state.shapeEdit.active&&state.shapeEdit.draft?state.shapeEdit.draft:(state.selected&&state.selected.object);if(!o)return;o.lat=center[0];o.lon=center[1];o.major_m_i636=Math.max(.01,Number(major)||.01);o.minor_m_i636=Math.max(.01,Number(minor)||.01);o.angle_deg_i636=((Number(angle)||0)%360+360)%360;o.coords=ellipseCoordsI639(center,o.major_m_i636,o.minor_m_i636,o.angle_deg_i636,72);markShapeDirtyI640();updateLayerGeometryI639()}
+  function setEllipseGeometryI639(center,major,minor,angle){const o=state.shapeEdit.active&&state.shapeEdit.draft?state.shapeEdit.draft:(state.selected&&state.selected.object);if(!o)return;o.lat=center[0];o.lon=center[1];o.major_m_i636=Math.max(.01,Number(major)||.01);o.minor_m_i636=Math.max(.01,Number(minor)||.01);o.angle_deg_i636=((Number(angle)||0)%360+360)%360;o.coords=shapeKindI639(o)==='circle'?Array.from({length:72},(_,i)=>destinationI639(center,i*5,o.major_m_i636)):ellipseCoordsI639(center,o.major_m_i636,o.minor_m_i636,o.angle_deg_i636,72);markShapeDirtyI640();updateLayerGeometryI639()}
   function restoreShapeI639(){const snap=state.shapeEdit.snapshot,o=state.shapeEdit.baseObject||state.selected&&state.selected.object;if(!snap||!o)return;applyGeometryObjectI640(o,snap);o.name=snap.name;o.callsign=snap.callsign;o.notes=snap.notes;o.remarks=snap.remarks;const draft=state.shapeEdit.draft;state.shapeEdit.draft=snap;updateLayerGeometryI639();state.shapeEdit.draft=draft}
   function clearMapEditorsI639(){
     for(const marker of [...(state.shapeEdit.handles||[]),...(state.shapeEdit.labels||[])]){try{marker.remove()}catch(_){try{const m=mapInstance();if(m)m.removeLayer(marker)}catch(__){}}}
@@ -691,10 +715,10 @@
   }
   function vectorIconI639(role){return window.L&&L.divIcon?L.divIcon({className:'tak-shape-vector-wrap-i639',html:`<span class="tak-shape-vector-i639 ${esc(role||'vertex')}"></span>`,iconSize:[16,16],iconAnchor:[8,8]}):null}
   function addHandleI639(latlng,role,onDrag){const m=mapInstance();if(!m||!window.L||!L.marker)return null;const marker=L.marker(latlng,{draggable:true,keyboard:false,bubblingMouseEvents:false,zIndexOffset:12000,icon:vectorIconI639(role)}).addTo(m);marker.on('drag',ev=>{try{onDrag([ev.target.getLatLng().lat,ev.target.getLatLng().lng],ev.target);syncHandlesToDraftI640();syncShapeEditUiI639()}catch(error){state.errors.push(`shape-drag:${error.message||error}`)}});marker.on('dragend',()=>{syncHandlesToDraftI640();syncShapeEditUiI639()});marker.on('click',ev=>{try{if(ev.originalEvent&&window.L&&L.DomEvent)L.DomEvent.stop(ev.originalEvent)}catch(_){}});state.shapeEdit.handles.push(marker);return marker}
-  function rectangleDragI639(index,newPoint){const pts=currentShapePointsI639();if(pts.length<4)return;const i=index%4,o=(i+2)%4,a=(i+1)%4,b=(i+3)%4,origin=pts[o];const av=xyFromI639(origin,pts[a]),bv=xyFromI639(origin,pts[b]),dv=xyFromI639(origin,newPoint),u=norm2I639(av),v=norm2I639(bv);const du=dv[0]*u[0]+dv[1]*u[1],dv2=dv[0]*v[0]+dv[1]*v[1];pts[a]=llFromI639(origin,[u[0]*du,u[1]*du]);pts[b]=llFromI639(origin,[v[0]*dv2,v[1]*dv2]);pts[i]=llFromI639(origin,[u[0]*du+v[0]*dv2,u[1]*du+v[1]*dv2]);setShapePointsI639(pts)}
+  function rectangleDragI639(index,newPoint){const pts=currentShapePointsI639();if(pts.length<4)return;const o=activeShapeObjectI640();setShapePointsI639(constrainedCornerI022(pts,index,newPoint,squareI022(o,pts)))}
   function polygonDragI639(index,newPoint){const pts=currentShapePointsI639();if(index<0||index>=pts.length)return;pts[index]=newPoint;setShapePointsI639(pts)}
   function translateToCenterI639(center){
-    const o=activeShapeObjectI640();if(!o)return;const old=shapeCenterI639(o);if(!old)return;const kind=shapeKindI639(o);
+    const o=activeShapeObjectI640();if(!o||shapeKindI639(o)==='circle')return;const old=shapeCenterI639(o);if(!old)return;const kind=shapeKindI639(o);
     if(kind==='circle'||kind==='ellipse')setEllipseGeometryI639(center,Number(o.major_m_i636)||1,Number(o.minor_m_i636)||Number(o.major_m_i636)||1,Number(o.angle_deg_i636)||0);
     else{const delta=xyFromI639(old,center),pts=currentShapePointsI639().map(p=>{const xy=xyFromI639(old,p);return llFromI639(old,[xy[0]+delta[0],xy[1]+delta[1]])});setShapePointsI639(pts)}
     syncHandlesToDraftI640();
@@ -702,19 +726,19 @@
   function syncHandlesToDraftI640(){
     if(!state.shapeEdit.active)return;const o=activeShapeObjectI640(),kind=shapeKindI639(o),hs=state.shapeEdit.handles||[],pts=currentShapePointsI639(),c=shapeCenterI639(o);
     try{
-      if(!c||!hs.length)return;if(hs[0])hs[0].setLatLng(c);
+      if(!c||!hs.length)return;if(kind==='circle'){hs[0].setLatLng(destinationI639(c,Number(o.angle_deg_i636)||0,Number(o.major_m_i636)||1));return}if(hs[0])hs[0].setLatLng(c);
       if(kind==='rectangle'||kind==='polygon'||kind==='freeform'){pts.forEach((p,i)=>{const h=hs[i+1];if(h)h.setLatLng(p)});return}
       const major=Number(o.major_m_i636)||1,minor=Number(o.minor_m_i636)||major,angle=Number(o.angle_deg_i636)||0;if(hs[1])hs[1].setLatLng(destinationI639(c,angle,major));if(kind==='ellipse'&&hs[2])hs[2].setLatLng(destinationI639(c,angle+90,minor));
     }catch(error){state.errors.push(`shape-handle-sync:${error.message||error}`)}
   }
   function rebuildHandlesI639(){
     clearMapEditorsI639();if(!state.shapeEdit.active||!state.selected)return;const o=activeShapeObjectI640(),kind=shapeKindI639(o),pts=currentShapePointsI639(),center=shapeCenterI639(o);if(!center)return;
-    addHandleI639(center,'center',np=>translateToCenterI639(np));
+    if(kind!=='circle')addHandleI639(center,'center',np=>translateToCenterI639(np));
     if(kind==='rectangle'&&pts.length>=4){pts.slice(0,4).forEach((p,i)=>addHandleI639(p,'vertex',np=>rectangleDragI639(i,np)))}
     else if(kind==='polygon'||kind==='freeform'){pts.forEach((p,i)=>addHandleI639(p,'vertex',np=>polygonDragI639(i,np)))}
     else if(kind==='circle'||kind==='ellipse'){
       let major=Number(o.major_m_i636),minor=Number(o.minor_m_i636),angle=Number(o.angle_deg_i636)||0;if(!Number.isFinite(major)||major<=0)major=pts.length?haversineMeters(center,pts[0]):10;if(!Number.isFinite(minor)||minor<=0)minor=major;
-      addHandleI639(destinationI639(center,angle,major),'major',np=>{const c=shapeCenterI639(o),r=haversineMeters(c,np),br=bearing360I639(c,np);setEllipseGeometryI639(c,r,kind==='circle'?r:(Number(o.minor_m_i636)||minor),br)});
+      addHandleI639(destinationI639(center,angle,major),'major',np=>{const c=shapeCenterI639(o),r=haversineMeters(c,np),br=bearing360I639(c,np);setEllipseGeometryI639(c,r,kind==='circle'?r:(Number(o.minor_m_i636)||minor),kind==='circle'?angle:br)});
       if(kind==='ellipse')addHandleI639(destinationI639(center,angle+90,minor),'minor',np=>{const c=shapeCenterI639(o),r=haversineMeters(c,np);setEllipseGeometryI639(c,Number(o.major_m_i636)||major,r,Number(o.angle_deg_i636)||angle)});
     }
     syncHandlesToDraftI640();refreshDistanceLabelsI639();
@@ -722,7 +746,7 @@
   function labelMarkerI639(mid,label){const m=mapInstance();if(!m||!window.L||!L.marker||!L.divIcon)return null;const marker=L.marker(mid,{interactive:false,keyboard:false,bubblingMouseEvents:false,zIndexOffset:11500,icon:L.divIcon({className:'tak-shape-distance-wrap-i639',html:`<span class="tak-shape-distance-i639">${esc(label)}</span>`,iconSize:null,iconAnchor:[0,0]})}).addTo(m);state.shapeEdit.labels.push(marker);return marker}
   function refreshDistanceLabelsI639(){
     for(const marker of state.shapeEdit.labels||[])try{marker.remove()}catch(_){}state.shapeEdit.labels=[];if(!state.shapeEdit.active||!state.selected)return;const m=mapInstance();if(!m||typeof m.latLngToContainerPoint!=='function')return;const o=activeShapeObjectI640(),kind=shapeKindI639(o),segments=[];
-    if(kind==='circle'||kind==='ellipse'){const hs=state.shapeEdit.handles||[],center=hs[0]&&hs[0].getLatLng&&hs[0].getLatLng();if(center)for(let i=1;i<hs.length;i++){const ll=hs[i].getLatLng();segments.push([[center.lat,center.lng],[ll.lat,ll.lng]])}}
+    if(kind==='circle'||kind==='ellipse'){const hs=state.shapeEdit.handles||[],center=shapeCenterI639(o);if(center)for(let i=kind==='circle'?0:1;i<hs.length;i++){const ll=hs[i].getLatLng();segments.push([center,[ll.lat,ll.lng]])}}
     else{const pts=currentShapePointsI639(),closed=kind==='rectangle'||(o&&o.shape_closed_i636!==false&&kind!=='freeform');for(let i=1;i<pts.length;i++)segments.push([pts[i-1],pts[i]]);if(closed&&pts.length>2)segments.push([pts[pts.length-1],pts[0]])}
     const occupied=[];for(const seg of segments){const dist=haversineMeters(seg[0],seg[1]),label=formatDistanceMeters(dist);if(!label)continue;let a,b;try{a=m.latLngToContainerPoint(seg[0]);b=m.latLngToContainerPoint(seg[1])}catch(_){continue}const px=Math.hypot(b.x-a.x,b.y-a.y),need=Math.max(76,label.length*7+22);if(px<need)continue;const midPx={x:(a.x+b.x)/2,y:(a.y+b.y)/2},box={l:midPx.x-need/2,r:midPx.x+need/2,t:midPx.y-13,b:midPx.y+13};if(occupied.some(q=>!(box.r<q.l||box.l>q.r||box.b<q.t||box.t>q.b)))continue;occupied.push(box);labelMarkerI639(midpointI639(seg[0],seg[1]),label)}
   }
@@ -730,7 +754,7 @@
   function updateCenterEditorI639(){const input=state.body&&state.body.querySelector('.tak-shape-center-input-i639'),c=state.selected&&shapeCenterI639(activeShapeObjectI640());if(input&&c)input.value=`${c[0].toFixed(6)}, ${c[1].toFixed(6)}`;const details=state.body&&state.body.querySelector('details.popup-edit');if(details&&c){const la=details.querySelector('[name="lat"]'),lo=details.querySelector('[name="lon"]');if(la)la.value=c[0].toFixed(6);if(lo)lo.value=c[1].toFixed(6)}}
   function syncShapeEditUiI639(){if(!state.shapeEdit.active)return;updateCenterEditorI639();applyGeometryPresentation();syncHandlesToDraftI640();refreshDistanceLabelsI639()}
   function parseCenterI639(value){const m=text(value).match(/^\s*([-+]?\d+(?:\.\d+)?)\s*,\s*([-+]?\d+(?:\.\d+)?)\s*$/);if(!m)return null;const lat=Number(m[1]),lon=Number(m[2]);return Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180?[lat,lon]:null}
-  function shapePayloadI639(name,notes){const o=activeShapeObjectI640(),c=shapeCenterI639(o);return {kind:shapeKindI639(o),cot_type:text(o.cot_type||o.type),uid:text(o.uid||o.cot_uid||o.event_uid||o.id),is_mission_object:!!o.is_mission_object,mission_names:missionNames(o),coords:currentShapePointsI639(),center:c,closed:o.shape_closed_i636!==false,major_m:Number(o.major_m_i636),minor_m:Number(o.minor_m_i636),angle_deg:Number(o.angle_deg_i636)||0,raw_cot_i636:text(o.raw_cot_i636),name:text(name),notes:text(notes)}}
+  function shapePayloadI639(name,notes){const o=activeShapeObjectI640(),c=shapeCenterI639(o);return {kind:shapeKindI639(o),cot_type:(!o.is_mission_object&&!/^u-[dr]-/.test(text(o.cot_type||o.type)))?({rectangle:'u-d-r',circle:'u-d-c-c',ellipse:'u-d-c-e',polygon:'u-d-p',freeform:'u-d-f'})[shapeKindI639(o)]:text(o.cot_type||o.type),uid:text(o.uid||o.cot_uid||o.event_uid||o.id),is_mission_object:!!o.is_mission_object,mission_names:missionNames(o),coords:currentShapePointsI639(),center:c,closed:o.shape_closed_i636!==false,major_m:Number(o.major_m_i636),minor_m:Number(o.minor_m_i636),angle_deg:Number(o.angle_deg_i636)||0,raw_cot_i636:text(o.raw_cot_i636),name:text(name),notes:text(notes)}}
   function shapeUidI641(object){return text(object&&(object.uid||object.cot_uid||object.event_uid||object.id)).trim().toLowerCase()}
   function geometryOfI641(object){if(!object)return null;const kind=shapeKindI639(object),center=shapeCenterI639(object);return {kind,cot_type:text(object.cot_type||object.type).toLowerCase(),uid:shapeUidI641(object),coords:shapePointsFromI640(object,null),center,major_m:Number(object.major_m_i636!=null?object.major_m_i636:object.major_m),minor_m:Number(object.minor_m_i636!=null?object.minor_m_i636:object.minor_m),angle_deg:Number(object.angle_deg_i636!=null?object.angle_deg_i636:object.angle_deg)||0}}
   function geometryMatchesI641(candidate,target){
@@ -746,7 +770,7 @@
   async function confirmSavedDraftI641(target,result,source,status){
     const echoed=payloadGeometryI641(result&&result.shape_geometry_i639);if(!echoed||!geometryMatchesI641(echoed,target))throw new Error('Saved geometry response did not match the visible edit draft.');
     const persisted=!!(result&&result.shape_edit_i639&&result.shape_edit_i639.persisted_overlay);const mission=!!(target&&target.is_mission_object)||String(source||'').toLowerCase()==='datasync';
-    if(!mission){if(!persisted)throw new Error('Local Shape persistence was not confirmed.');return {method:'persistent-overlay',object:null};}
+    if(!mission){if(String(source).toLowerCase()==='local'||String(state.shapeEdit.draftKey).startsWith('local:')){if(!result?.shape_edit_i639?.canonical_readback_i043)throw Error('Canonical Local Data save was not confirmed.');const response=await fetch('/api/tak-map/imported',{cache:'no-store',credentials:'same-origin'}),data=await response.json(),uid=String(state.shapeEdit.draftKey).replace(/^local:/,'');const row=(data.imports||[]).flatMap(x=>x.features||[]).find(x=>String(x.object_id||x.local_id)===uid);if(!response.ok||!data.ok||!row||!geometryMatchesI641(geometryOfI641(row),target))throw Error('Local Data readback did not match the edited shape.');return {method:'canonical-local-catalog',object:row};}if(!persisted)throw new Error('Local Shape persistence was not confirmed.');return {method:'persistent-overlay',object:null};}
     const tx=result&&(result.shape_edit_i643||result.shape_edit_i642);if(!tx||!tx.authoritative_mission_readback_confirmed){const stage=text(tx&&tx.stage),failed=text(tx&&tx.failed_mission);throw new Error('Saved Shape was not authoritatively confirmed as native TAK geometry'+(failed?` for ${failed}`:'')+(stage?` (${stage})`:'.'));}
     if(result&&result.shape_edit_i643&&!result.shape_edit_i643.authoritative_global_readback_confirmed)throw new Error('Saved native Shape was not confirmed by global TAK CoT geometry read-back.');
     if(status)status.textContent='Saved · Native TAK Shape verified';return {method:'native-shape-global-mission-readback-i643',object:null};
@@ -761,7 +785,7 @@
     try{
       const target=shapePayloadI639(name,notes);const targetGeometry=payloadGeometryI641(target);const payload={key,source,name,notes,lat:target.center&&target.center[0],lon:target.center&&target.center[1],shape_geometry_i639:target};const response=await fetch('/api/tak-map/popup-edit',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});let result={};try{result=await response.json()}catch(_){throw new Error(`HTTP ${response.status}: invalid server response`)}if(!response.ok||!result.ok)throw new Error(result.error||`HTTP ${response.status}`);
       if(result.shape_geometry_i639&&result.shape_geometry_i639.raw_cot_i636)state.shapeEdit.draft.raw_cot_i636=result.shape_geometry_i639.raw_cot_i636;reassertActiveShapeDraftI640();const confirmation=await confirmSavedDraftI641(targetGeometry,result,source,status);state.shapeEdit.lastSaveConfirmation=confirmation.method;state.shapeEdit.confirmedObject=confirmation.object||null;commitDraftI640(result,name,notes,confirmation.object||null);
-      clearMapEditorsI639();state.shapeEdit.active=false;state.shapeEdit.snapshot=null;state.shapeEdit.draft=null;state.shapeEdit.draftKey='';state.shapeEdit.baseObject=null;state.shapeEdit.deferredObject=null;state.shapeEdit.confirmedObject=null;state.shapeEdit.dirty=false;state.mode='info';state.panel.classList.remove('shape-editing-i639');renderInfo(true);try{if(typeof window.refreshCot==='function')await window.refreshCot()}catch(_){}try{if(typeof window.refreshLocalData==='function')await window.refreshLocalData()}catch(_){}
+      clearMapEditorsI639();state.shapeEdit.active=false;state.shapeEdit.snapshot=null;state.shapeEdit.draft=null;state.shapeEdit.draftKey='';state.shapeEdit.baseObject=null;state.shapeEdit.deferredObject=null;state.shapeEdit.confirmedObject=null;state.shapeEdit.dirty=false;state.mode='info';state.panel.classList.remove('shape-editing-i639');renderInfo(true);try{if(typeof window.refreshCot==='function')await window.refreshCot()}catch(_){}try{if(typeof refreshImports==='function')await refreshImports();else if(typeof window.refreshLocalData==='function')await window.refreshLocalData()}catch(_){}
     }catch(error){state.shapeEdit.lastSaveError=String(error.message||error);if(status)status.textContent='Save failed: '+state.shapeEdit.lastSaveError;state.errors.push(`shape-save:${state.shapeEdit.lastSaveError}`);reassertActiveShapeDraftI640()}
     finally{state.shapeEdit.saveBusy=false;if(save&&save.isConnected)save.disabled=false;if(cancel&&cancel.isConnected)cancel.disabled=false}
   }
@@ -773,9 +797,10 @@
     actions.append(save,cancel);
   }
   function enterShapeEditI639(){
+    if(state.selected?.object?.range_rings&&window.TakMapRangeRingsI669?.openNative){window.TakMapRangeRingsI669.openNative(state.selected.object);return}
     if(!state.body||!state.selected||kindOf(state.selected.object)!=='Shape'||state.shapeEdit.active)return;const popup=state.body.querySelector('.tak-v322-popup'),details=popup&&popup.querySelector('details.popup-edit');if(!popup||!details)return;state.shapeEdit.active=true;state.shapeEdit.snapshot=snapshotShapeI639();state.shapeEdit.draft=makeShapeDraftI640(state.selected.object);state.shapeEdit.baseObject=state.selected.object;state.shapeEdit.draftKey=state.selected.key||objectKey(state.selected.object,state.selected.source);state.shapeEdit.deferredObject=null;state.shapeEdit.dirty=false;state.shapeEdit.revision=0;state.shapeEdit.lastSaveError='';state.shapeEdit.lastSaveConfirmation='';state.shapeEdit.confirmedObject=null;state.mode='shape-edit-i643';state.panel.classList.add('shape-editing-i639');setHeader('Edit Shape','');details.open=true;const toggle=popup.querySelector('.tak-shape-edit-toggle-i639');if(toggle)toggle.style.display='none';
     const title=popup.querySelector('.tak-v322-title'),nameInput=details.querySelector('[name="name"]'),centerInput=details.querySelector('[name="latlon"]'),notesInput=details.querySelector('[name="notes"]'),fields=details.querySelector('.tak-v322-edit-fields');if(nameInput&&title){nameInput.classList.add('tak-shape-name-input-i639');nameInput.setAttribute('aria-label','Name');nameInput.addEventListener('input',markShapeDirtyI640);title.replaceChildren(nameInput)}
-    let centerRow=findRowI639('Center');if(!centerRow)centerRow=findRowI639('Lat/Lon')||findRowI639('Coordinates');if(centerRow){const label=centerRow.querySelector('b'),value=centerRow.querySelector('span');if(label)label.textContent='Center';if(centerInput&&value){centerInput.classList.add('tak-shape-center-input-i639');centerInput.setAttribute('aria-label','Center');value.replaceChildren(centerInput);centerInput.addEventListener('change',()=>{const c=parseCenterI639(centerInput.value);if(c){translateToCenterI639(c);syncShapeEditUiI639()}else updateCenterEditorI639()})}}
+    let centerRow=findRowI639('Center');if(!centerRow)centerRow=findRowI639('Lat/Lon')||findRowI639('Coordinates');if(centerRow){const label=centerRow.querySelector('b'),value=centerRow.querySelector('span');if(label)label.textContent='Center';if(centerInput&&value){centerInput.classList.add('tak-shape-center-input-i639');centerInput.setAttribute('aria-label','Center');centerInput.readOnly=shapeKindI639(activeShapeObjectI640())==='circle';value.replaceChildren(centerInput);centerInput.addEventListener('change',()=>{const c=parseCenterI639(centerInput.value);if(c&&!centerInput.readOnly){translateToCenterI639(c);syncShapeEditUiI639()}else updateCenterEditorI639()})}}
     let notesRow=findRowI639('Notes');if(!notesRow&&notesInput){const table=popup.querySelector('.tak-v322-table'),anchor=findRowI639('Added');notesRow=document.createElement('div');notesRow.className='tak-v322-row tak-edit-notes-row-i639';notesRow.innerHTML='<b>Notes</b><span></span>';if(anchor)table.insertBefore(notesRow,anchor);else table.appendChild(notesRow)}if(notesRow&&notesInput){notesInput.classList.add('tak-shape-notes-input-i639');notesInput.setAttribute('aria-label','Notes');notesInput.addEventListener('input',markShapeDirtyI640);notesRow.querySelector('span').replaceChildren(notesInput);const table=popup.querySelector('.tak-v322-table');if(table&&notesRow.parentNode===table)table.appendChild(notesRow)}
     if(fields)fields.style.display='none';const catInput=details.querySelector('[name="category"]');if(catInput)catInput.disabled=true;makeShapeActionButtonsI640(details);rebuildHandlesI639();syncShapeEditUiI639();try{nameInput&&nameInput.focus()}catch(_){}
   }
@@ -838,6 +863,18 @@
     appendRouteEditActionI667();
     combineLocalRouteActionsI668();
     sanitizeSidebarDeleteButtons();
+    const localObj=state.selected.object,localUid=String(localObj.object_id||localObj.local_id||localObj._local_id||localObj.source_id||'');
+    if(effectiveSource(localObj,state.selected.source)==='local'&&localUid.startsWith('local-')&&window.TakMapMeshV3I006?.openLocal){
+      const kind=kindOf(localObj),api=window.TakMapMeshV3I006;
+      for(const el of state.body.querySelectorAll('button,summary')){
+        if(!/^edit(?: point| route| shape| data)?$/i.test(el.textContent.trim()))continue;
+        if(el.hasAttribute('data-tak-i667-edit-route')||el.classList.contains('tak-shape-edit-toggle-i639')){el.textContent='Edit Geometry';continue;}
+        el.style.setProperty('display','none','important');
+      }
+      const actions=document.createElement('div');actions.className='tak-context-publish-actions-i021';
+      for(const [label,fn] of [['EDIT',()=>api.openLocal(localUid)],['PUBLISH',()=>api.chooseDestinations([localUid],kind==='Route'?'routes':kind==='Shape'?'shapes':'points')]]){const el=document.createElement('button');el.type='button';el.className='layer-button';el.textContent=label;el.onclick=fn;actions.append(el)}
+      state.body.append(actions);
+    }
     state.infoSignature=signature; state.pendingInfoSignature='';
     openPanel();
   }
@@ -920,6 +957,40 @@
     return true;
   }
 
+  // External read-only projections share the native selection pane, never a modal.
+  function showExternalDetails(options, refreshOnly=false) {
+    const key = text(options.key);
+    if (!key || (refreshOnly && (state.mode !== 'external-details-i011' || state.selected?.key !== key))) return false;
+    if (state.shapeEdit.active) { if(refreshOnly) return false; cancelShapeEditI639(null,false); }
+    const panel = ensurePanel();
+    if (!panel || !state.body) return false;
+    const same = state.mode === 'external-details-i011' && state.selected?.key === key;
+    if(!refreshOnly && state.mode==='edit' && state.body.querySelector('#takMapPointEditorI556.active')) {
+      // Do not silently replace an active native edit draft. Finish or cancel it first.
+      return false;
+    }
+    state.selected = {object:options.object || {}, source:'external-details-i011', layer:options.layer || null, key, center:options.center || null};
+    state.mode = 'external-details-i011';
+    if(!refreshOnly) state.suppressMapClickUntil = Date.now()+360;
+    restorePanelHost();
+    panel.classList.remove('generic-edit','gateway-data-readonly-i615','gateway-data-nifc-i620','shape-editing-i639','shape-context-i639');
+    panel.removeAttribute('data-gateway-source-key-i620');
+    panel.setAttribute('data-context-mode','external-details-i011');
+    setHeader(options.kicker || 'Object Details',options.title || 'Selected object');
+    const signature = String(options.signature || '');
+    if(!same || state.body.dataset.externalSignatureI011 !== signature) {
+      const scroll = state.body.scrollTop;
+      state.body.replaceChildren(options.content());
+      state.body.dataset.externalSignatureI011 = signature;
+      if(same) state.body.scrollTop = scroll;
+    }
+    if(!same || !refreshOnly) { openPanel(); announceSelectionI684(null); }
+    return true;
+  }
+  function closeExternalDetails(key) {
+    if(state.mode==='external-details-i011' && state.selected?.key===key) hide('external-removed');
+  }
+
   function hide(reason) {
     if (state.shapeEdit.active) { state.suppressMapClickUntil=Date.now()+360; reassertActiveShapeDraftI640(); return false; }
     const panel = ensurePanel();
@@ -942,7 +1013,7 @@
     state.mode = 'info';
     state.selected = null; state.infoSignature=''; state.pendingInfoSignature='';
     announceSelectionI684(null);
-    setTimeout(() => { state.hiding = false; if (state.body) { state.body.innerHTML = ''; delete state.body.dataset.gatewayReadonlySignatureI615; } }, 230);
+    setTimeout(() => { state.hiding = false; if (state.body && state.panel?.classList.contains('collapsed')) { state.body.innerHTML = ''; delete state.body.dataset.gatewayReadonlySignatureI615; } }, 230);
   }
 
   function lifecycleApi() {
@@ -1093,16 +1164,26 @@
     return `${Number(center[0]).toFixed(6)}, ${Number(center[1]).toFixed(6)}`;
   }
 
+  function deleteType(object) {
+    const p = object && (object.properties || object.feature && object.feature.properties) || {};
+    const names = [object && object.shape_kind, object && object.shapeKind, object && object.shape_type, object && object.shapeType, p.shape_kind, p.shapeKind, p.shape_type, p.shapeType, object && object.geometryType, kindOf(object)];
+    const aliases = {circle:'Circle',oval:'Oval',ellipse:'Oval',square:'Square',rectangle:'Rectangle',triangle:'Triangle',polygon:'Polygon',freeform:'Freeform',freehand:'Freeform',line:'Line',polyline:'Line',point:'Point',route:'Route',file:'File'};
+    for (const value of names) { const key=String(value||'').trim().toLowerCase(); if(aliases[key]) return aliases[key]; }
+    return kindOf(object).replace(' / Area','');
+  }
   function renderDeleteConfirmation(errorText) {
     if (!state.selected || !ensurePanel()) return;
     state.mode = errorText ? 'delete-error' : 'delete-confirm';
     state.panel.classList.remove('generic-edit');
     const object = state.selected.object;
     const capability = deleteCapability(object, state.selected.source);
-    setHeader(errorText ? 'Delete Failed' : `Delete ${kindOf(object).replace(' / Area','')}`, objectName(object));
+    setHeader(errorText ? 'Delete Failed' : `DELETE ${deleteType(object).toUpperCase()}`, objectName(object));
     const location = selectedLocation();
+    const rawSize=object.sizeBytes??object.size_bytes??object.file_size??object.payloadSize??object.size;
+    const bytes=Number(rawSize);
+    const sizeText=deleteType(object)==='File'&&rawSize!=null&&Number.isFinite(bytes)&&bytes>=0?(bytes>=1e9?(bytes/1e9).toFixed(2)+' GB':bytes>=1e6?(bytes/1e6).toFixed(1)+' MB':bytes>=1e3?(bytes/1e3).toFixed(1)+' KB':bytes+' B'):'';
     const error = text(errorText);
-    state.body.innerHTML = `<div class="tak-context-delete-state-i572"><h3>${esc(error ? 'The object was not deleted' : `Delete ${objectName(object)}?`)}</h3><p>${esc(error ? 'TAK Map kept the object and its sidebar open because OpenTAKServer did not confirm deletion.' : 'Review the source-owned object that will be permanently removed.')}</p><div class="tak-context-delete-summary-i572"><b>Type</b><span>${esc(kindOf(object))}</span><b>Source</b><span>${esc(sourceLabel(object,state.selected.source))}</span>${location ? `<b>Location</b><span>${esc(location)}</span>` : ''}</div>${error ? `<p class="tak-context-delete-error-i572">${esc(error)}</p>` : '<p class="tak-context-delete-warning-i572">This action cannot be undone.</p>'}<div class="tak-context-delete-actions-i572"><button type="button" data-i572-delete-cancel>${error ? 'Back' : 'Cancel'}</button><button type="button" class="danger" data-i572-delete-confirm ${capability.supported ? '' : 'disabled'}>${error ? 'Retry Delete' : 'Delete'}</button></div></div>`;
+    state.body.innerHTML = `<div class="tak-context-delete-state-i572"><h3>${esc(error ? 'The object was not deleted' : `Delete ${objectName(object)}?`)}</h3><p>${esc(error ? 'TAK Map kept the object and its sidebar open because OpenTAKServer did not confirm deletion.' : 'Review the source-owned object that will be permanently removed.')}</p><div class="tak-context-delete-summary-i572"><b>Type</b><span>${esc(deleteType(object))}</span>${sizeText?`<b>Size</b><span>${esc(sizeText)}</span>`:''}<b>Source</b><span>${esc(sourceLabel(object,state.selected.source))}</span>${location ? `<b>Location</b><span>${esc(location)}</span>` : ''}</div>${error ? `<p class="tak-context-delete-error-i572">${esc(error)}</p>` : '<p class="tak-context-delete-warning-i572">This action cannot be undone.</p>'}<div class="tak-context-delete-actions-i572"><button type="button" data-i572-delete-cancel>${error ? 'Back' : 'Cancel'}</button><button type="button" class="danger" data-i572-delete-confirm ${capability.supported ? '' : 'disabled'}>${error ? 'Retry Delete' : 'Delete'}</button></div></div>`;
     openPanel();
     positionPanel();
   }
@@ -1234,7 +1315,11 @@
       if (target.hasAttribute('data-tak-i667-edit-route')) { beginSavedRouteEditI667(); return; }
       if (target.hasAttribute('data-i572-delete-cancel')) { renderInfo(); return; }
       if (target.hasAttribute('data-i572-delete-confirm')) { confirmCurrentDelete(); return; }
-      if (target.hasAttribute('data-tak-i572-delete-current')) { renderDeleteConfirmation(''); return; }
+      if (target.hasAttribute('data-tak-i572-delete-current')) {
+        const o=state.selected?.object,uid=String(o?.object_id||o?.local_id||o?._local_id||o?.source_id||'');
+        if(o&&effectiveSource(o,state.selected.source)==='local'&&uid.startsWith('local-')&&window.TakMapMeshV3I006?.deleteLocal){window.TakMapMeshV3I006.deleteLocal(uid,()=>hide('deleted'));return;}
+        renderDeleteConfirmation(''); return;
+      }
       deleteDataSyncByIndex(Number(target.dataset.takI572DeleteIndex), event);
     }, true);
     const rows = document.getElementById('dataSyncRows');
@@ -1373,6 +1458,7 @@
     const layer = event && (event.target || event.sourceTarget) || this;
     const record = state.layerObjects.get(layer);
     if (!record) return;
+    if (window.TakMapToolPriorityI037?.layerClick(event,record.object,record.source)) return;
     if (state.shapeEdit.active) { state.suppressMapClickUntil=Date.now()+360; try { if (event.originalEvent && window.L && window.L.DomEvent) window.L.DomEvent.stop(event.originalEvent); } catch (_) {} reassertActiveShapeDraftI640(); return; }
     state.suppressMapClickUntil = Date.now() + 360;
     try { if (event.originalEvent && window.L && window.L.DomEvent) window.L.DomEvent.stop(event.originalEvent); } catch (_) {}
@@ -1390,6 +1476,7 @@
     try { layer.off('mouseover'); layer.off('mouseout'); layer.off('popupopen'); layer.off('popupclose'); layer.off('click'); } catch (_) {}
     try { layer.on('click', layerClickHandler); } catch (error) { state.errors.push(`bind:${error.message || error}`); }
     const record = {object, source:source || 'datasync', key};
+    layer.__takMapObjectI037=record;
     state.layerObjects.set(layer, record);
     state.keyLayers.set(key, layer);
     if (state.shapeEdit.active && key===state.shapeEdit.draftKey) protectActiveShapeLayerI640(layer,object,source);
@@ -1552,6 +1639,8 @@
     bindObjectLayer,
     showObject,
     showReadOnly,
+    showExternalDetails,
+    closeExternalDetails,
     hide,
     onPointEditorOpening,
     onPointSaved,
@@ -1584,6 +1673,7 @@
       errors: state.errors.slice(),
     }),
   });
+  window.addEventListener('takmap:user-settings-i045',()=>{if(state.mode==='info'&&state.selected&&!state.body?.querySelector('details.popup-edit[open]'))renderInfo(true)});
   window.TakMapContextSidebarI572 = api;
   window.TakMapDeleteControllerI572 = api;
   window.TakMapContextSidebarI562 = api;

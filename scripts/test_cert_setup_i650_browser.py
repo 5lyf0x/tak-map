@@ -18,7 +18,7 @@ with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  page=browser.new_page()
  page.set_content(HTML)
- page.evaluate("""()=>{window.__requests=[];window.fetch=async (url,init={})=>{window.__requests.push([url,init.method||'GET']); if(url.includes('/status'))return {ok:true,status:200,json:async()=>({ok:true,ca_exists:true,server_cert_exists:true,ca_download_url:'/ca-cert.crt',ca_fingerprint_sha256:'AA:BB:CC',ips:['10.10.10.101'],is_admin:true})};return {ok:true,status:200,json:async()=>({ok:true})};};}""")
+ page.evaluate("""()=>{window.__requests=[];window.fetch=async (url,init={})=>{window.__requests.push([url,init.method||'GET']); if(url.includes('/status'))return {ok:true,status:200,json:async()=>({ok:true,ca_exists:true,server_cert_exists:true,ca_download_url:'/ca-cert.crt',ca_fingerprint_sha256:'AA:BB:CC',ips:['192.0.2.101'],is_admin:true})};return {ok:true,status:200,json:async()=>({ok:true})};};}""")
  page.add_script_tag(path=str(JS))
  page.wait_for_selector('#takMapCertSetupBtnI650')
  assert page.locator('.top-actions').locator('button').all_inner_texts()==['Cert Setup','ACCOUNT']

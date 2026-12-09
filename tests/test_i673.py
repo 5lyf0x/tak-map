@@ -86,6 +86,7 @@ class I673(unittest.TestCase):
    self.assertTrue(data['complete']);self.assertEqual(data['valid'],5)
    self.assertEqual(data['elevations'],[100.0,200.0,300.0,400.0,250.0])
    self.assertFalse(sampler.sample([[35,-112],[35,-111],[34,-112],[34,-111],[34.5,-111.5],[35,-112.5]])['complete'])
+   tile=sampler.terrain_tile([-112,34,-111,35]);self.assertTrue(tile['complete']);self.assertEqual(len(tile['elevations']),1089);self.assertEqual(tile['elevations'][544],250.0);self.assertFalse(sampler.terrain_tile([-113,34,-111,35])['complete'])
  def test_context_route_controls_padded(self):
   js=(ROOT/'assets/tak-map-context-sidebar-i572.js').read_text()
   self.assertIn('padding:0 12px 12px',js)

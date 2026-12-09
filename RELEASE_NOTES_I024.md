@@ -1,0 +1,8 @@
+# TAK Map 1.5.0-i024
+- Login version read from installed VERSION; centered at bottom of identity panel, 12px, 16px bottom margin. Runtime version/cache-busting values advanced.
+- Negotiated fileCatalog:1 mode; FILE metadata catalog persists separately from verified journal, with separate inventory high-water and no advancement of verified checkpoints during catalog sessions. FILE_GET retrieves selected contents, verified before browser response. Mixed native objects continue to synchronize across deferred FILE gaps.
+- Modern peers without catalog support reject FILE-bearing reconciliation rather than accept automatic FILE contents. Update both applications; older peers may not finish mixed-object sync. Weather-only Meshes do not negotiate catalog mode.
+- Restrict outgoing weather publisher operations and checkpoint scope; targeted SQLite connection cleanup. Retain existing native editor geometry/style synchronization and improve deletion type/name labels in the shared object/sidebar paths.
+- Preserve i023 installed EUD icon verification and existing user data; no re-enrollment, legacy migration, cross-source EUD correlation or comprehensive resource protection.
+
+Limitations: not exhaustive application-wide SQLite lifecycle, publisher role, native editor or deletion modal coverage. Catalog-mode peer delivery receipt/status bookkeeping remains limited; metadata receipt is not payload verification. Browser-selected FILE retrieval stages a verified temporary file; it does not add remote payload to verified journal. No measured 100 MB/s guarantee. Live Map/Rig Android, VEIL interoperability, real login rendering and installed HTTP tests not run in this environment.

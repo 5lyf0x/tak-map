@@ -15,7 +15,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from tak_map_veil_i665 import VeilReceiver
 import tak_map_veil_api_i666 as a
 
-NODE={'nodeId':'veil-node-a','name':'VEIL A','host':'192.168.1.77','port':8080,'scheme':'http','apiSubscribed':False}
+NODE={'nodeId':'veil-node-a','name':'VEIL A','host':'198.51.100.77','port':8080,'scheme':'http','apiSubscribed':False}
 TOKEN='test-token-which-is-long-enough'
 
 def row(oid='adsb:A1B2C3',lat=34.1,when=None,sequence=3,service='adsb_1090'):

@@ -1,0 +1,47 @@
+/* Approved Design 05, gallery layout. All styles scoped to administrator menu. */
+#takMapAccountMenuV511.i052-split{--i052-line:#2c3c48;box-sizing:border-box;width:min(460px,calc(100vw - 24px))!important;max-height:var(--i052-max,calc(100dvh - 60px))!important;padding:0!important;background:#111d26!important;border:1px solid #405664!important;border-radius:0 0 10px 10px!important;box-shadow:0 8px 18px #0007!important;overflow:auto!important;color:#e2ebf1;font:12px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:normal;text-align:left;color-scheme:dark}
+#takMapAccountMenuV511.i052-split *{box-sizing:border-box}
+#takMapAccountMenuV511 .i052-body{display:grid;grid-template-columns:minmax(0,43%) minmax(0,57%)}
+#takMapAccountMenuV511 .i052-rail{border-right:1px solid var(--i052-line);background:#0d171f;padding-bottom:9px;min-width:0}
+#takMapAccountMenuV511 .i052-workspace{min-width:0}
+#takMapAccountMenuV511 .i052-profile{display:flex;align-items:center;gap:5px;padding:10px 9px;flex-wrap:wrap;border-bottom:1px solid var(--i052-line)}
+#takMapAccountMenuV511 .i052-avatar{width:27px;height:27px;flex:none;display:grid;place-items:center;border:1px solid #405766;border-radius:8px;background:#21343f;color:#b9d1df}
+#takMapAccountMenuV511 .i052-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1}
+#takMapAccountMenuV511 .i052-icon svg{width:14px;height:14px;flex:none;vertical-align:middle}
+#takMapAccountMenuV511 .i052-avatar svg{width:20px;height:20px}
+#takMapAccountMenuV511 .i052-profile-copy{display:flex;flex-direction:column;min-width:0;flex:1}
+#takMapAccountMenuV511.i052-split .tak-account-name-v511{font:700 12px/1.4 system-ui;letter-spacing:normal;overflow-wrap:anywhere}
+#takMapAccountMenuV511 .i052-profile-state{font-size:10px;color:#b2c4c9;margin-top:2px}
+#takMapAccountMenuV511 .i052-connected::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#75c5a1;vertical-align:1px;margin-right:4px}
+#takMapAccountMenuV511 .i052-details,#takMapAccountMenuV511.i052-split #takMapIdentityI534,#takMapAccountMenuV511.i052-split #takSentinelAccountI535{display:block;padding:10px!important;margin:0!important;border:0!important;border-radius:0!important;border-bottom:1px solid var(--i052-line)!important;background:transparent!important;font-size:12px;line-height:1.4}
+#takMapAccountMenuV511.i052-split #takSentinelAccountI535{border-bottom:0!important}
+#takMapAccountMenuV511 .i052-heading,#takMapAccountMenuV511.i052-split .tak-identity-title-i534{font:700 10px/1.4 system-ui;letter-spacing:1px;text-transform:uppercase;color:#a4b7c5;margin:0 0 9px}
+#takMapAccountMenuV511.i052-split .tak-account-meta-v511{display:block;margin:0;padding:0;border:0;font-size:11px;line-height:1.4}
+#takMapAccountMenuV511.i052-split .tak-account-meta-v511>b{display:block;margin-top:8px;font-size:10px;font-weight:400;color:#9aafbc}
+#takMapAccountMenuV511.i052-split .tak-account-meta-v511>span{display:block;margin-top:2px;min-width:0;overflow-wrap:anywhere;white-space:normal}
+#takMapAccountMenuV511 .i052-uid{font:10px/1.4 ui-monospace,monospace}
+#takMapAccountMenuV511.i052-split .tak-account-actions-v511{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch;gap:6px;padding:10px;margin:0}
+#takMapAccountMenuV511 .i052-logout{display:flex;justify-content:flex-end;margin-top:9px;padding:0 10px}
+#takMapAccountMenuV511.i052-split button:not(.i052-copy){display:flex;gap:7px;align-items:center;justify-content:center;border:1px solid #405562!important;border-radius:6px!important;background:#21343f!important;min-height:32px;height:auto;padding:7px 8px!important;margin:0!important;font:650 11px/1.4 system-ui!important;letter-spacing:normal;text-align:center;white-space:normal;color:#e2ebf1!important}
+#takMapAccountMenuV511.i052-split button#changeCallsignV512[style*="none"]{display:none!important}
+#takMapAccountMenuV511.i052-split .tak-account-actions-v511 button{justify-content:flex-start}
+#takMapAccountMenuV511.i052-split #logoutV512{background:transparent!important;color:#b7c8d2!important;border-color:#364852!important;width:auto!important;min-width:0!important;flex:none!important}
+#takMapAccountMenuV511.i052-split #saveTakIdentityI534{width:100%;gap:3px;background:#2b4958!important;border-color:#577786!important;color:#f1f6f9!important;font-size:10px!important}
+#takMapAccountMenuV511.i052-split button:not(.i052-copy):hover{background:#294151!important}
+#takMapAccountMenuV511.i052-split button:disabled{opacity:.5;cursor:not-allowed}
+#takMapAccountMenuV511.i052-split button:focus-visible,#takMapAccountMenuV511.i052-split input:focus-visible,#takMapAccountMenuV511.i052-split select:focus-visible{outline:2px solid #a1c9de;outline-offset:2px}
+#takMapAccountMenuV511.i052-split .i052-copy{display:inline-flex;padding:0!important;margin:0!important;min-width:0;min-height:0;border:0!important;background:transparent!important;color:#a5bac6;vertical-align:middle}
+#takMapAccountMenuV511 .i052-copy svg{width:12px;height:12px}
+#takMapAccountMenuV511.i052-split #takMapIdentityI534 label{display:block;font-size:11px;font-weight:600;color:#b4c4ce;margin:0 0 10px}
+#takMapAccountMenuV511.i052-split #takMapIdentityI534 input,#takMapAccountMenuV511.i052-split #takMapIdentityI534 select{display:block;background:#0d171e!important;border:1px solid #3d5361!important;border-radius:6px!important;min-width:0;width:100%;height:33px;padding:5px 8px!important;font:12px/1.4 system-ui;color:#e2ebf1;margin:4px 0 0}
+#takMapAccountMenuV511.i052-split .tak-identity-effective-i534{display:block;font-size:10px;margin:11px 0 0;line-height:1.4}
+#takMapAccountMenuV511.i052-split .tak-identity-effective-i534>*{display:block;overflow-wrap:anywhere;white-space:normal}
+#takMapAccountMenuV511.i052-split .tak-identity-effective-i534 b{color:#9bafbb;font-weight:400;margin-top:5px}
+#takMapAccountMenuV511.i052-split .tak-identity-note-i534{font-size:10px;color:#9bafbb;margin:6px 0 8px;min-height:0}
+#takMapAccountMenuV511.i052-split .tak-sentinel-account-head-i535{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-bottom:9px}
+#takMapAccountMenuV511 .i052-hub-copy{flex:1;min-width:0}
+#takMapAccountMenuV511.i052-split .i052-hub-copy>b{display:block;letter-spacing:normal;text-transform:none;font-size:12px}
+#takMapAccountMenuV511.i052-split .i052-hub-copy>span{display:block;color:#9aafbc;font-size:10px}
+#takMapAccountMenuV511.i052-split .i052-hub-copy>span.ok{color:#7ee787}
+#takMapAccountMenuV511.i052-split #configureSentinelHubI535{width:100%}
+@media(max-width:390px){#takMapAccountMenuV511 .i052-body{grid-template-columns:minmax(0,42%) minmax(0,58%)}#takMapAccountMenuV511.i052-split button:not(.i052-copy){gap:3px;padding:5px!important}}

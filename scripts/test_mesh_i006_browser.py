@@ -1,0 +1,10 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import uuid
+frag=(Path(__file__).resolve().parents[1]/'assets/tak-map-token-mesh-i006.html').read_text()
+with sync_playwright() as pl:
+ b=pl.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox']);p=b.new_page(viewport={'width':1000,'height':650});errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+ p.route('**/*',lambda r:r.abort());p.set_default_timeout(5000)
+ p.set_content('<html><body><script>window.calls=[];window.fetch=async(u,o)=>{let a=u.split("/mesh/")[1];let r;if(a==="status")r={ok:true,memberships:[{name:"Test A",meshId:"test",enabled:true,mapVisible:true,generation:1,authenticatedPeers:1,visiblePeers:1,objects:45}]};else if(a.startsWith("journal?")){let q=new URLSearchParams(a.split("?")[1]);let i=Number(q.get("cursor")||0);window.calls.push([i,q.get("search")]);let total=q.get("search")?1:45;r={ok:true,total,entries:Array.from({length:Math.min(20,total-i)},(_,n)=>({name:"Entry "+(i+n),kind:"POINT",action:"Added",origin:"peer",created:1,symbol:{}})),nextCursor:i+20<total?String(i+20):null};}else r={ok:true,objects:[]};return {ok:true,json:async()=>r};};</script>'+frag+'</body></html>',wait_until='domcontentloaded')
+ p.get_by_text('Test A',exact=False).first.wait_for();p.locator('.v3-member summary').click();p.get_by_role('button',name='Journal',exact=True).click();p.wait_for_function('document.querySelectorAll("dialog tbody tr").length===20');p.locator('.journal-scroll').evaluate('(e)=>e.scrollTop=e.scrollHeight');p.wait_for_function('document.querySelectorAll("dialog tbody tr").length===40');p.locator('.journal-scroll').evaluate('(e)=>e.scrollTop=e.scrollHeight');p.wait_for_function('document.querySelectorAll("dialog tbody tr").length===45');p.locator('dialog input[type=search]').fill('Entry');p.wait_for_function('document.querySelectorAll("dialog tbody tr").length===1');assert not errors,errors
+ print('PASS actual v3 journal modal: initial 20, scroll to 40 and 45, search resets cursor, no JS errors');b.close()

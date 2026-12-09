@@ -26,7 +26,7 @@ def main():
         "_I630_PACKAGE_VERSION = '1.4.0-i630'",
         "_I631_PACKAGE_VERSION = '1.4.0-i631'",
         "_I630_OTS_COMPATIBILITY_TARGET = '1.7.13'",
-        "'https://10.10.10.2'",
+        "'https://192.0.2.2'",
         '_I630_REPLAY_SCRIPT' if '_I630_REPLAY_SCRIPT' in dashboard else '_I629_REPLAY_SCRIPT',
         'takMapIdentityGuardI630',
         'takMapConfigureOtsI630',
@@ -65,7 +65,7 @@ def main():
         assert sha(ROOT / rel) == value, f'protected baseline changed: {rel}'
 
     os.environ['TAK_MAP_DATA_DIR'] = tempfile.mkdtemp(prefix='tak-map-i631-release-')
-    os.environ['TAK_MAP_OTS_DEFAULT_SERVER'] = 'https://10.10.10.2'
+    os.environ['TAK_MAP_OTS_DEFAULT_SERVER'] = 'https://192.0.2.2'
     ns = runpy.run_path(str(ROOT / 'tak_dashboard.py'), run_name='tak_map_i631_release')
     assert ns['TAK_MAP_ITERATION'] == 'i631'
     html = str(ns['TAK_MAP_HTML'])
@@ -104,7 +104,7 @@ def main():
     assert feature.get('hosts_file_edit_required_when_certificate_needs_dns_name') is True
     assert feature.get('secrets_persisted') is False
     assert feature.get('compatibility_target') == '1.7.13'
-    assert feature.get('deployment_default_server') == 'https://10.10.10.2'
+    assert feature.get('deployment_default_server') == 'https://192.0.2.2'
     assert feature.get('web_https_candidates') == [443, 8443]
     assert feature.get('standard_ports') == {
         'web_https': 443,

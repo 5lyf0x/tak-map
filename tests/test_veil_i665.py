@@ -9,8 +9,8 @@ from xml.etree import ElementTree as ET
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]))
 from tak_map_veil_i665 import VeilReceiver, _stamp, _endpoint, discover, probe
 
-NODES=[{'nodeId':'node-a','name':'A','host':'192.168.1.57','port':8080},
-       {'nodeId':'node-b','name':'B','host':'192.168.1.58','port':8080}]
+NODES=[{'nodeId':'node-a','name':'A','host':'198.51.100.57','port':8080},
+       {'nodeId':'node-b','name':'B','host':'198.51.100.58','port':8080}]
 def cot(node='node-a',service='adsb',oid='abc123',t=None,seq=1,stale=None,lat=34.1, lon=-118.5,aprs=False):
     now=time.time();t=now if t is None else t
     root=ET.Element('event',{'version':'2.0','uid':'VEIL-'+node+'-'+oid,'type':'a-u-A-C-F','how':'m-g',
@@ -34,7 +34,7 @@ class VeilTests(unittest.TestCase):
     def tearDown(self):self.v.stop();self.temp.cleanup()
     def test_parse_datetime(self):self.assertIsNotNone(_stamp('2026-11-07T10:00:00Z'))
     def test_private_addresses(self):
-        self.assertEqual(_endpoint('192.168.1.57',8080)[0],'192.168.1.57')
+        self.assertEqual(_endpoint('198.51.100.57',8080)[0],'198.51.100.57')
         for host in ['127.0.0.1','169.254.169.254','8.8.8.8','localhost','bad.com']:
             with self.assertRaises(ValueError):_endpoint(host,8080)
     def test_first_packet(self):
@@ -92,7 +92,7 @@ class VeilTests(unittest.TestCase):
         def fake(host,port,scheme):
             return dict(NODES[0],scheme='http',verified=True,nodeVersion='r50',services=[])
         with patch('tak_map_veil_i665.probe',side_effect=fake):
-            result=self.v.add([{'host':'192.168.1.57'},{'host':'192.168.1.57'}])
+            result=self.v.add([{'host':'198.51.100.57'},{'host':'198.51.100.57'}])
         self.assertTrue(result['ok']);self.assertEqual(len(self.v.nodes),1)
     def test_remove_node_objects(self):
         self.v.ingest(cot(),NODES[0]['host']);self.v.remove('node-a')

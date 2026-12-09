@@ -1,0 +1,8 @@
+# TAK Map 1.5.0-i026
+- Separate TCP authentication from reconciliation reservations, remove preferred-UID initiation gating, isolate incoming handshake, reconciliation and FILE serving capacity. Coalesce redundant dialing and use jittered BUSY retries. Keep a single post-authentication reconciliation lease per Mesh/peer and preserve v6 frames.
+- Recognize FIS-B Weather by fixed name even offline; persist authenticated publisher recognition even in a mixed journal. Suppress local publication and shared deletion, outbound weather operations, FILE serving, and ordinary PLI/chat paths. Preserve existing history, membership and credentials.
+- Mesh header Sync toggle; OBJECTS inventory with ALL/POINTS/SHAPES/FILES, locate, independent download, scoped deletion. Local-only deletion hides inventory entries persistently; browser downloads outside the app and verified journal bytes are not physically deleted.
+- Shared Object Details 14px semibold single-line action buttons. Object Properties compact stroke/fill swatches, opacity/thickness on one row, line style below; omit irrelevant fill controls. Preserve existing point-specific editing and geometry.
+- Include the v6 Connection and Session Standard in docs.
+
+Limitations: initial timeout root cause unconfirmed; this is a partial implementation of the companion standard, not complete conformance. Full watchdog, end-to-end collision/failover/multi-peer and transfer-concurrency acceptance matrix remain unverified. Local Data serialization recursion root cause remains open. Full SQLite lifecycle, native editor and deletion audits not completed. No installed service or live cross-app validation; no throughput guarantee.

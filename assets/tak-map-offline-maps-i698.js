@@ -13,6 +13,7 @@ function selectedFeature(){return geojson&&geojson.features&&geojson.features.fi
 function menuOptions(){return [{id:'view',label:'Current View'},{id:'draw',label:'Draw Area'},...(geojson?geojson.features.map(f=>({id:f.id,label:f.properties.name})):[])];}
 function clearHighlight(){try{if(regionLayer&&theMap())theMap().removeLayer(regionLayer);}catch(_){ }regionLayer=null;
  try{const v=typeof terrain3DViewer!=='undefined'?terrain3DViewer:w.terrain3DViewer;if(v&&v.entities)cesiumEntities.forEach(ent=>v.entities.remove(ent));}catch(_){}cesiumEntities=[];}
+function clearPreview(){clearHighlight();try{if(typeof stopOfflineAreaDraw==='function')stopOfflineAreaDraw();if(typeof offlineAreaRect!=='undefined'&&offlineAreaRect){theMap()?.removeLayer(offlineAreaRect);offlineAreaRect=null;}}catch(_){} }
 function renderHighlight(f){clearHighlight();const m=theMap();if(!f||!m||!w.L)return;
  try{regionLayer=L.geoJSON(f,{style:{color:'#ff8b44',weight:3,opacity:.95,fillColor:'#ffb45f',fillOpacity:.035},interactive:false});regionLayer.addTo(m);
  const pane=regionLayer.getBounds();if(pane&&pane.isValid()){
@@ -36,21 +37,21 @@ function refreshOptions(){const select=$('offlineAreaSelectI698');if(!select)ret
 function boundsFromFeature(f){const a=[Infinity,Infinity,-Infinity,-Infinity];
  for(const poly of f.geometry.coordinates)for(const ring of poly)for(const [lon,lat] of ring){a[0]=Math.min(a[0],lon);a[1]=Math.min(a[1],lat);a[2]=Math.max(a[2],lon);a[3]=Math.max(a[3],lat);}
  return {west:a[0],south:a[1],east:a[2],north:a[3]};}
-function updateSelection(next){area=next;latestEstimate=null;clearHighlight();
+function updateSelection(next,preview=true){area=next;latestEstimate=null;clearPreview();
  const f=selectedFeature();const m=theMap();const helper=$('offlineAreaHelpI698');
  if(f){
    try{if(typeof stopOfflineAreaDraw==='function')stopOfflineAreaDraw();}catch(_){}
    if(m){try{if(typeof offlineAreaRect!=='undefined'&&offlineAreaRect){m.removeLayer(offlineAreaRect);offlineAreaRect=null;}}catch(_){}}
    try{offlineDownloadBounds=boundsFromFeature(f);}catch(_){}
-   renderHighlight(f);
+   if(preview)renderHighlight(f);
    if(helper)helper.textContent=f.properties.name+' · geographic boundary preview · tiles clipped to polygon';
    try{if(typeof updateOfflineBoundsText==='function')updateOfflineBoundsText();}catch(_){}
  }else if(next==='draw'){
    try{offlineDownloadBounds=null;}catch(_){}
-   try{if(typeof startOfflineAreaDraw==='function')startOfflineAreaDraw();}catch(_){}
+   try{if(preview&&typeof startOfflineAreaDraw==='function')startOfflineAreaDraw();}catch(_){}
    if(helper)helper.textContent='Drag on the map to draw a custom download rectangle.';
  }else{
-   try{if(typeof useCurrentViewForOffline==='function')useCurrentViewForOffline();}catch(_){}
+   try{if(m){const b=m.getBounds();offlineDownloadBounds={west:b.getWest(),south:b.getSouth(),east:b.getEast(),north:b.getNorth()};}}catch(_){}
    if(helper)helper.textContent='Uses your currently visible map bounds.';
  }
  refreshOptions();schedule();
@@ -110,7 +111,7 @@ function maybeRefreshSources(){
  if(authoritativeSources===null||sourceError||Date.now()-sourceLastFetch>5000)
   refreshSources(true);
 }
-function payload(){let minz=Number($('offlineMinZoom')?.value||8),maxz=Number($('offlineMaxZoom')?.value||13);
+function payload(){if(area==='view'){const b=theMap()?.getBounds();if(b)offlineDownloadBounds={west:b.getWest(),south:b.getSouth(),east:b.getEast(),north:b.getNorth()};}let minz=Number($('offlineMinZoom')?.value||8),maxz=Number($('offlineMaxZoom')?.value||13);
  if(!Number.isFinite(minz))minz=8;if(!Number.isFinite(maxz))maxz=13;
  return {source_id:chosenSource,area_id:selectedFeature()?area:'',
   bounds:(typeof offlineDownloadBounds!=='undefined'?offlineDownloadBounds:null),min_zoom:Math.min(minz,maxz),max_zoom:Math.max(minz,maxz),
@@ -130,13 +131,13 @@ async function download(){const status=$('offlineJobStatus');try{
  const j=await estimate(false);if(!j)return;
  if(!j.tile_count)throw new Error('Selected area has no tiles at these zoom levels.');
  if(status)status.textContent='Starting download…';
- const result=await request('/api/tak-map/offline-download',payload());activeJobId=result.job.id;
+ const result=await request('/api/tak-map/offline-download',payload());activeJobId=result.job.id;clearPreview();
  if(status)status.textContent='Downloading '+number(j.tile_count)+' tiles in '+number(j.internal_jobs)+' internal batches…';
  if(typeof pollOfflineJob==='function')pollOfflineJob(activeJobId);
  }catch(e){if(status)status.textContent='Download could not start: '+(e.message||e);}}
 async function recover(id,action){const status=$('offlineJobStatus');try{
  if(action==='retry'){
-  const result=await request('/api/tak-map/offline-retry-i698',{id});activeJobId=result.job.id;
+  const result=await request('/api/tak-map/offline-retry-i698',{id});activeJobId=result.job.id;clearPreview();
   if(status)status.textContent='Retrying only missing tiles…';
   if(typeof pollOfflineJob==='function')pollOfflineJob(activeJobId);
  }else{
@@ -238,7 +239,7 @@ function reconcileOfflineMapCards(){
 async function loadRegions(){try{
  const response=await fetch('/api/tak-map/offline-areas-i698',{cache:'no-store'});
  const data=await response.json();if(!response.ok||!data.ok||data.geojson?.features?.length!==52)throw new Error('Region catalog unavailable');
- geojson=data.geojson;refreshOptions();updateSelection(area);
+ geojson=data.geojson;refreshOptions();if(area==='view')updateSelection(area,false);
  }catch(e){const helper=$('offlineAreaHelpI698');if(helper)helper.textContent='Unable to load U.S. state boundaries: '+e.message;}}
 function attach(){if(attached||!$('offlinePackName')||!$('offlineMinZoom')||!$('offlineMaxZoom'))return false;
  const pack=$('offlinePackName');const parent=pack.closest('.panel');if(!parent)return false;
@@ -247,7 +248,7 @@ function attach(){if(attached||!$('offlinePackName')||!$('offlineMinZoom')||!$('
  if(!oldArea)return false;
  oldArea.style.display='none';
  const box=d.createElement('div');box.id='offlineAreaSelectorI698';
- box.innerHTML='<label for="offlineAreaSelectI698">Download Area</label><input id="offlineAreaSearchI698" type="search" placeholder="Search 50 states and California regions…" autocomplete="off" aria-label="Search offline download areas"><select id="offlineAreaSelectI698" aria-label="Download area"></select><div id="offlineAreaHelpI698" class="offline-region-helper">Select Current View, Draw Area, or a state/region.</div><div class="offline-source-wrap"><label for="offlineSourceSelectI698">Basemap Source</label><select id="offlineSourceSelectI698" aria-label="Basemap source"></select></div>';
+ box.innerHTML='<label for="offlineAreaSelectI698">Download Area</label><input id="offlineAreaSearchI698" type="search" placeholder="Search 50 states and California regions…" autocomplete="off" aria-label="Search offline download areas"><select id="offlineAreaSelectI698" aria-label="Download area"></select><div id="offlineAreaHelpI698" class="offline-region-helper">Select Current View, Draw Area, or a state/region.</div><button type="button" class="layer-button" id="offlineClearI006">Clear Area</button><div class="offline-source-wrap"><label for="offlineSourceSelectI698">Basemap Source</label><select id="offlineSourceSelectI698" aria-label="Basemap source"></select></div>';
  const title=parent.querySelector('h2');if(title)title.insertAdjacentElement('afterend',box);else oldArea.insertAdjacentElement('afterend',box);
  parent.classList.add('tak-offline-i699');
  const coords=$('offlineBoundsText')?.closest('.row');if(coords)coords.style.display='none';
@@ -255,6 +256,8 @@ function attach(){if(attached||!$('offlinePackName')||!$('offlineMinZoom')||!$('
  const preview=[...parent.querySelectorAll('button')].find(b=>b.getAttribute('onclick')?.includes('previewOfflineZoom'));if(preview){preview.textContent='Preview Max';}
  const refresh=[...parent.querySelectorAll('button')].find(b=>b.getAttribute('onclick')?.includes('refreshOfflineMaps'));if(refresh)refresh.textContent='Refresh Offline Maps';
  const originalSource=$('offlineSourceText')?.closest('.row');if(originalSource)originalSource.style.display='none';
+ $('offlineClearI006').onclick=()=>updateSelection('view',false);
+ new MutationObserver(()=>{if(parent.classList.contains('collapsed')||parent.hidden)clearPreview();}).observe(parent,{attributes:true,attributeFilter:['class','hidden']});
  $('offlineAreaSelectI698').onchange=e=>updateSelection(e.target.value);
  $('offlineAreaSearchI698').oninput=refreshOptions;
  $('offlineSourceSelectI698').onchange=e=>{chosenSource=e.target.value;schedule();};
@@ -271,7 +274,7 @@ function setup(){if(attach())return;let attempts=0;const retry=setInterval(()=>{
 const diagnostic=()=>({version:ID,attached,regions:geojson?.features?.length||0,options:menuOptions().length,
  selectedArea:area,selectedSource:chosenSource,sources:sourceList.length,sourceLoading,sourceError,outlinePresent:!!regionLayer,lastTileEstimate:latestEstimate?.tile_count||0,
  downloadLabel:[...d.querySelectorAll('#offlinePackName')].length?'Download':null});
-w.TakMapOfflineMapsI698=Object.freeze({diagnostic,setArea:updateSelection,estimate,download,recover,loadRegions,refreshSources});
+w.TakMapOfflineMapsI698=Object.freeze({diagnostic,setArea:updateSelection,clearPreview,estimate,download,recover,loadRegions,refreshSources});
 w.addEventListener('takmap:shell-ready-i553',reconcileOfflineMapCards);
 w.addEventListener('takmap:runtime-ready-i553',reconcileOfflineMapCards);
 w.addEventListener('takmap:optional-data-ready-i553',reconcileOfflineMapCards);

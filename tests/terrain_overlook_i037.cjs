@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');
+const {ringsFor,geometry,lattice,analyzeGrid}=require('../assets/tak-map-terrain-overlook-i037.js');
+function run(fn,opts={}){const nx=61,ny=61,n=nx*ny,step=5;const mask=new Uint8Array(n).fill(1),source=new Int32Array(n),heights=Array.from({length:n},(_,i)=>fn(i%nx,Math.floor(i/nx)));if(opts.split)for(let i=0;i<n;i++)if(i%nx>=30)source[i]=1;return analyzeGrid({nx,ny,step,mask,rings:[[[0,0],[300,0],[300,300],[0,300]]],heights,source,sources:[{id:'a',label:'NDM',datum:'unknown',resolution:opts.res||5},{id:'b',label:'Local',datum:'unknown',resolution:5}],radius:opts.radius||15.24,slope:opts.slope||5});}
+function hill(x,y,cx,cy,h){return Math.max(0,h-Math.max(0,Math.hypot(x-cx,y-cy)-4)*3)}
+let r=run((x,y)=>100+Math.max(hill(x,y,16,16,40),hill(x,y,43,40,25)));assert.deepEqual(r.results.slice(0,2).map(x=>x.elevation),[140,125]);assert.equal(r.results.length,3);assert.equal(r.results[2].elevation,100);console.log('PASS two separated broad summits ranked');
+r=run(()=>100);assert.equal(r.results.length,1);console.log('PASS one connected plateau, no padding');
+r=run((x,y)=>x*10+y*10);assert.equal(r.results.length,0);assert(r.complete>0);console.log('PASS steep slope excluded');
+r=run(()=>null);assert.equal(r.valid,0);assert.equal(r.complete,0);assert.equal(r.results.length,0);console.log('PASS missing data never becomes zero');
+r=run(()=>100,{res:20,radius:7.62});assert(r.adjusted>0);assert(r.results.every(x=>x.radius>=Math.SQRT2*20));console.log('PASS coarse resolution expands radius explicitly');
+r=run((x,y)=>x<30?100:200,{split:true});assert(r.results.every(x=>Math.abs(x.i%61-30)>=3));console.log('PASS no slope across dataset boundaries');
+assert.equal(ringsFor({geometry:'route',coords:[[0,0],[1,1],[1,0]]}),null);assert.equal(ringsFor({geometry:'freehand',coords:[[0,0],[1,1],[1,0]]}),null);assert(ringsFor({geometry:'polygon',coords:[[0,0],[0,.001],[.001,.001],[.001,0]]}));assert.equal(ringsFor({geometry:'polygon',coords:[[null,0],[1,1],[1,0]]}),null);console.log('PASS shape validation');
+const g=geometry([[[0,0],[0,.001],[.001,.001],[.001,0]],[[.0004,.0004],[.0004,.0006],[.0006,.0006],[.0006,.0004]]]);const l=lattice(g,5);assert(!l.cells.some(c=>c.coord[0]>.0004&&c.coord[0]<.0006&&c.coord[1]>.0004&&c.coord[1]<.0006));assert.throws(()=>lattice(g,.01),/Working band exceeds memory budget/);console.log('PASS polygon hole and per-band memory guard');

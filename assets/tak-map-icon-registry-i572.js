@@ -576,17 +576,17 @@
       #milPicker .filter-row-i556{display:flex;align-items:center;gap:5px;margin-top:7px;overflow-x:auto;padding-bottom:1px}
       #milPicker .filter-chip-i556{flex:0 0 auto;min-height:28px;padding:0 9px;border:1px solid #45535f;border-radius:999px;background:#111c25;color:#bdc6cd;font-size:9px;font-weight:800;cursor:pointer}.filter-chip-i556:hover{background:#1c2934}.filter-chip-i556.active{border-color:#e1e5e8;background:#c8cfd5;color:#111920}
       #milPicker .registry-grid-wrap-i556{min-width:0;min-height:0;overflow:auto;padding:9px}
-      #milPicker .registry-grid-i556{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;align-content:start}
+      #milPicker .registry-grid-i556{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:128px!important;grid-template-rows:none!important;gap:7px;align-content:start;align-items:start;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important} #milPicker .registry-grid-wrap-i556{overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important} #milPicker .registry-grid-i556>.icon-card-i556{box-sizing:border-box!important;height:128px!important;min-height:128px!important;max-height:128px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden!important} #milPicker .registry-grid-i556 .icon-stage-i556{box-sizing:border-box;flex:0 0 auto;width:96px;height:96px;max-width:100%;max-height:96px;margin:0;overflow:hidden} #milPicker .registry-grid-i556 .icon-stage-i556 img{display:block;object-fit:contain;max-height:100%;max-width:100%;min-height:0} #milPicker .registry-grid-i556 .icon-card-label-i556{width:100%;min-height:10px}
       #milPicker .icon-card-i556{min-width:0;height:128px;padding:6px 5px;border:1px solid #354450;border-radius:9px;background:linear-gradient(180deg,#14212b,#0d1821);color:#e1e6e9;cursor:pointer;overflow:hidden}.icon-card-i556:hover{border-color:#8e99a2;background:linear-gradient(180deg,#1d2a35,#121e28)}.icon-card-i556.selected{border-color:#e2e6e9;box-shadow:0 0 0 1px rgba(218,224,229,.25);background:#202d38}
-      #milPicker .icon-stage-i556{width:96px;height:96px;max-width:100%;margin:0 auto 4px;display:grid;place-items:center;border:1px solid #33414d;border-radius:8px;background:linear-gradient(135deg,rgba(255,255,255,.025) 25%,transparent 25%) 0 0/14px 14px,linear-gradient(315deg,rgba(255,255,255,.025) 25%,transparent 25%) 0 0/14px 14px,#09131c}.icon-stage-i556 img{width:96px;height:96px;object-fit:contain;opacity:.12;transition:opacity .12s ease}.icon-stage-i556 img.normalized-i556{opacity:1}
+      #milPicker .icon-stage-i556{width:96px;height:96px;max-width:100%;margin:0 auto 4px;display:grid;place-items:center;border:1px solid #33414d;border-radius:8px;background:linear-gradient(135deg,rgba(255,255,255,.025) 25%,transparent 25%) 0 0/14px 14px,linear-gradient(315deg,rgba(255,255,255,.025) 25%,transparent 25%) 0 0/14px 14px,#09131c}.icon-stage-i556 img{width:100%;height:100%;max-width:100%;min-width:0;object-fit:contain;opacity:1;transition:opacity .12s ease}.icon-stage-i556 img.normalized-i556{opacity:1}
       #milPicker .icon-card-label-i556{display:block;overflow:hidden;color:#dde3e7;font-size:8px;font-weight:800;line-height:1.15;text-align:center;text-overflow:ellipsis;white-space:nowrap}
       #milPicker .registry-empty-i556{grid-column:1/-1;padding:28px;border:1px dashed #46545f;border-radius:10px;color:#9ca7b0;text-align:center}
       #milPicker .registry-inspector-i556{min-width:0;overflow:auto;border-left:1px solid var(--i556-line);background:#0a151e;padding:10px;scrollbar-width:thin}
       #milPicker .summary-hero-i556{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px;align-items:start;margin-top:8px;padding:9px;border:1px solid #3d4a56;border-radius:10px;background:linear-gradient(145deg,#172530,#101b24)}
-      #milPicker .summary-stage-i556{width:76px;height:76px;display:grid;place-items:center;border:1px solid #33414d;border-radius:8px;background:#09131c}.summary-stage-i556 img{width:76px;height:76px;object-fit:contain;opacity:.12}.summary-stage-i556 img.normalized-i556{opacity:1}
+      #milPicker .summary-stage-i556{width:76px;height:76px;display:grid;place-items:center;border:1px solid #33414d;border-radius:8px;background:#09131c}.summary-stage-i556 img{width:76px;height:76px;object-fit:contain;opacity:1}.summary-stage-i556 img.normalized-i556{opacity:1}
       #milPicker .summary-copy-i556{min-width:0}.summary-name-i556{margin:1px 0 7px;font-size:15px;font-weight:850;line-height:1.08}.hero-field-i556{min-width:0;margin-top:5px}.hero-label-i556{display:block;margin-bottom:2px;color:#909ba5;font-size:8px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}.hero-cot-i556{display:block;overflow:hidden;color:#e3e7ea;font:10px/1.25 Consolas,monospace;text-overflow:ellipsis;white-space:nowrap}.hero-path-i556{display:-webkit-box;overflow:hidden;color:#c1c8ce;font-size:9px;line-height:1.28;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:3}
       #milPicker .inspector-block-i556{margin-top:10px;border:1px solid #364550;border-radius:9px;overflow:hidden;background:#0d1821}.inspector-block-title-i556{display:flex;align-items:center;justify-content:space-between;padding:8px 9px;border-bottom:1px solid #33414d;background:#15212b;color:#cbd1d6;font-size:9px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}.identity-row-i556{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;padding:7px 9px;border-bottom:1px solid #263540;font-size:9px}.identity-row-i556:last-child{border-bottom:0}.identity-row-i556 span{color:#929da7}.identity-row-i556 strong{color:#e3e7ea;font-weight:750;overflow-wrap:anywhere}
-      #milPicker .related-count-i556{color:#8f9aa4;font-size:8px;font-weight:750;letter-spacing:.04em;text-transform:none}.related-grid-i556{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px}.related-card-i556{min-width:0;padding:4px 3px 5px;border:1px solid #3a4854;border-radius:8px;background:linear-gradient(180deg,#14212b,#0d1821);color:#e3e7ea;text-align:center;cursor:pointer}.related-card-i556:hover{border-color:#8e99a2;background:linear-gradient(180deg,#1d2a35,#121e28)}.related-card-i556.active{border-color:#e1e5e8;box-shadow:0 0 0 1px rgba(214,220,225,.2);background:#202d38}.related-stage-i556{width:48px;height:48px;margin:0 auto 4px;display:grid;place-items:center;border:1px solid #33414d;border-radius:7px;background:#09131c}.related-stage-i556 img{width:48px;height:48px;object-fit:contain;opacity:.12}.related-stage-i556 img.normalized-i556{opacity:1}.related-name-i556{display:block;overflow:hidden;color:#e0e5e8;font-size:8px;font-weight:850;line-height:1.1;text-overflow:ellipsis;white-space:nowrap}.related-meta-i556{display:block;margin-top:2px;overflow:hidden;color:#8f9aa4;font-size:7px;line-height:1.1;text-overflow:ellipsis;white-space:nowrap}.related-divider-i556{grid-column:1/-1;height:1px;margin:1px 0;background:#2b3944}
+      #milPicker .related-count-i556{color:#8f9aa4;font-size:8px;font-weight:750;letter-spacing:.04em;text-transform:none}.related-grid-i556{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px}.related-card-i556{min-width:0;padding:4px 3px 5px;border:1px solid #3a4854;border-radius:8px;background:linear-gradient(180deg,#14212b,#0d1821);color:#e3e7ea;text-align:center;cursor:pointer}.related-card-i556:hover{border-color:#8e99a2;background:linear-gradient(180deg,#1d2a35,#121e28)}.related-card-i556.active{border-color:#e1e5e8;box-shadow:0 0 0 1px rgba(214,220,225,.2);background:#202d38}.related-stage-i556{width:48px;max-width:100%;height:48px;margin:0 auto 4px;display:grid;place-items:center;border:1px solid #33414d;border-radius:7px;background:#09131c}.related-stage-i556 img{width:100%;height:100%;object-fit:contain;opacity:1}.related-stage-i556 img.normalized-i556{opacity:1}.related-name-i556{display:block;overflow:hidden;color:#e0e5e8;font-size:8px;font-weight:850;line-height:1.1;text-overflow:ellipsis;white-space:nowrap}.related-meta-i556{display:block;margin-top:2px;overflow:hidden;color:#8f9aa4;font-size:7px;line-height:1.1;text-overflow:ellipsis;white-space:nowrap}.related-divider-i556{grid-column:1/-1;height:1px;margin:1px 0;background:#2b3944}
       #milPicker .registry-foot-i556{display:flex;align-items:center;gap:8px;padding:9px 13px;border-top:1px solid var(--i556-line);background:#0b151e}.registry-foot-status-i556{min-width:0;flex:1;color:#9ca7b0;font-size:9px}.registry-button-i556{min-height:38px;padding:0 14px;border:1px solid #566471;border-radius:9px;background:#15212c;color:#edf1f4;font-weight:850;cursor:pointer}.registry-button-i556:hover{background:#202d39}.registry-button-i556.primary{color:#111920;border-color:#e5e8eb;background:linear-gradient(180deg,#e1e5e8,#aeb7c0)}.registry-button-i556:disabled{opacity:.4;cursor:not-allowed}
       .unavailable-i556{display:grid;place-items:center;width:48px;height:48px;border:2px dashed #77838d;border-radius:8px;color:#e2e6e9;font-weight:900}
       .tak-custom-icon-i556{display:flex;align-items:center;justify-content:center;width:38px;height:40px}.tak-custom-icon-i556 img{max-width:38px;max-height:38px;width:auto;height:auto;object-fit:contain;filter:none!important;transform:none!important}.tak-custom-unavailable-i556{display:flex;align-items:center;justify-content:center;width:36px;height:38px;border:2px dashed #a7adb4;border-radius:8px;background:rgba(7,11,15,.88);color:#e8edf0;font:800 13px/1 system-ui,Arial}
@@ -595,7 +595,7 @@
       #pointEditPanel.point-window-i556 .point-head-i556,#takMapPointEditorI556 .point-head-i556{min-height:58px;display:flex;align-items:center;gap:11px;padding:0 14px;border-bottom:1px solid #35434f;background:linear-gradient(180deg,#14212c,#0e1821)}.point-head-icon-i556{width:32px;height:32px;display:grid;place-items:center;border:1px solid #66727d;border-radius:8px;background:#1b2833;color:#e4e7ea;font-weight:900}.point-title-i556{font-size:17px;font-weight:850;letter-spacing:.035em}.point-subtitle-i556{margin-top:1px;color:#909ba5;font-size:9px;text-transform:uppercase;letter-spacing:.08em}.point-close-i556{width:35px;height:35px;margin-left:auto;border:1px solid #4c5a66;border-radius:8px;background:#111c25;color:#d6dce1;font-size:21px;cursor:pointer}
       #pointEditPanel .point-body-i556,#takMapPointEditorI556 .point-body-i556{display:flex;flex-direction:column;gap:11px;padding:13px}.point-source-strip-i556{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px 10px;border:1px solid #3c4a56;border-radius:9px;background:linear-gradient(145deg,#17242f,#101a23)}.point-source-icon-i556{width:32px;height:32px;display:grid;place-items:center;border:1px solid #596673;border-radius:8px;color:#d8dde1;font-weight:900}.point-source-title-i556{font-size:12px;font-weight:800}.point-source-meta-i556{margin-top:2px;overflow:hidden;color:#97a2ac;font:9px/1.3 Consolas,monospace;text-overflow:ellipsis;white-space:nowrap}.point-source-state-i556{display:inline-flex;align-items:center;gap:5px;color:#bac3ca;font-size:8px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.point-source-state-i556:before{content:'';width:7px;height:7px;border:1px solid #d7dde1;border-radius:50%;background:#9da8b1}
       .point-form-grid-i556{display:grid;grid-template-columns:1fr 1fr;gap:10px}.point-field-i556{min-width:0}.point-field-i556.wide{grid-column:1/-1}.point-field-i556 label,.point-field-label-i556{display:block;margin:0 0 4px;color:#a8b1b9;font-size:9px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}.point-control-i556{box-sizing:border-box;width:100%;min-width:0;height:39px;border:1px solid #475563;border-radius:9px;outline:none;background:#0b151e;color:#edf1f4;padding:0 11px;font-size:12px}.point-control-i556:focus{border-color:#c4cbd1;box-shadow:0 0 0 2px rgba(196,203,209,.12)}textarea.point-control-i556{min-height:76px;height:auto;padding:9px 11px;resize:vertical;line-height:1.35}.point-control-i556.invalid{border-color:#765858;box-shadow:0 0 0 2px rgba(118,88,88,.14)}.point-help-i556{display:flex;justify-content:space-between;gap:10px;margin-top:4px;color:#85919b;font-size:8px}.point-location-error-i556{color:#d5bdbd}
-      .point-symbol-card-i556{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:11px;align-items:center;padding:9px;border:1px solid #3b4955;border-radius:10px;background:linear-gradient(145deg,#172530,#101b24)}.point-symbol-stage-i556{width:86px;height:86px;display:grid;place-items:center;border:1px solid #33424e;border-radius:8px;background:#09131c}.point-symbol-stage-i556 img{width:86px;height:86px;object-fit:contain;opacity:.12}.point-symbol-stage-i556 img.normalized-i556{opacity:1}.point-symbol-name-i556{font-size:14px;font-weight:850}.point-symbol-cot-i556{margin-top:4px;color:#c5ccd2;font:10px/1.25 Consolas,monospace}.point-symbol-path-i556{display:-webkit-box;margin-top:4px;overflow:hidden;color:#929da7;font-size:9px;line-height:1.3;-webkit-box-orient:vertical;-webkit-line-clamp:2}.point-symbol-button-i556{min-height:37px;padding:0 11px;border:1px solid #626f7a;border-radius:8px;background:#18242e;color:#e2e6e9;font-size:10px;font-weight:850;cursor:pointer}.point-symbol-button-i556:hover{background:#26333e}.point-symbol-button-i556:disabled{opacity:.42;cursor:not-allowed}
+      .point-symbol-card-i556{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:11px;align-items:center;padding:9px;border:1px solid #3b4955;border-radius:10px;background:linear-gradient(145deg,#172530,#101b24)}.point-symbol-stage-i556{width:86px;height:86px;display:grid;place-items:center;border:1px solid #33424e;border-radius:8px;background:#09131c}.point-symbol-stage-i556 img{width:86px;height:86px;object-fit:contain;opacity:1}.point-symbol-stage-i556 img.normalized-i556{opacity:1}.point-symbol-name-i556{font-size:14px;font-weight:850}.point-symbol-cot-i556{margin-top:4px;color:#c5ccd2;font:10px/1.25 Consolas,monospace}.point-symbol-path-i556{display:-webkit-box;margin-top:4px;overflow:hidden;color:#929da7;font-size:9px;line-height:1.3;-webkit-box-orient:vertical;-webkit-line-clamp:2}.point-symbol-button-i556{min-height:37px;padding:0 11px;border:1px solid #626f7a;border-radius:8px;background:#18242e;color:#e2e6e9;font-size:10px;font-weight:850;cursor:pointer}.point-symbol-button-i556:hover{background:#26333e}.point-symbol-button-i556:disabled{opacity:.42;cursor:not-allowed}
       .point-destination-i556{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border:1px solid #34434f;border-radius:10px;background:#0d1821}.point-destination-i556 .wide{grid-column:1/-1}.point-mission-field-i556[hidden]{display:none!important}.point-status-i556{display:flex;min-height:35px;align-items:center;gap:8px;padding:8px 10px;border:1px solid #52606b;border-radius:8px;background:#151f28;color:#c1c9cf;font-size:9px}.point-status-i556:before{content:'';flex:0 0 auto;width:8px;height:8px;border:1px solid #d7dde1;border-radius:50%;background:#9da8b1}.point-status-i556.error{border-color:#765858;color:#d5bdbd}.point-status-i556.ok{border-color:#5b7167;color:#bcd5c8}.point-actions-i556{min-height:64px;display:flex;align-items:center;gap:9px;padding:11px 14px;border-top:1px solid #35434f;background:#0b151e}.point-action-spacer-i556{flex:1}.point-button-i556{min-height:39px;padding:0 15px;border:1px solid #566471;border-radius:9px;background:#15212c;color:#edf1f4;font-weight:850;cursor:pointer}.point-button-i556:hover{background:#202d39}.point-button-i556.ghost{background:transparent}.point-button-i556.primary{color:#111920;border-color:#e5e8eb;background:linear-gradient(180deg,#e1e5e8,#aeb7c0)}.point-button-i556:disabled{opacity:.4;cursor:not-allowed}
       #takMapPointEditorI556{position:fixed;inset:0;z-index:2147483400;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.58);padding:18px}#takMapPointEditorI556.active{display:flex}#takMapPointEditorI556 .point-editor-card-i556{width:min(468px,calc(100vw - 28px));max-height:calc(100vh - 36px);overflow:auto;border:1px solid #586570;border-radius:14px;background:linear-gradient(180deg,rgba(17,29,40,.995),rgba(8,16,24,.995));box-shadow:0 26px 74px rgba(0,0,0,.65);color:#edf1f4}.unsaved-badge-i556{display:none;min-height:24px;align-items:center;padding:2px 8px;border:1px solid #717d87;border-radius:999px;background:#202c36;color:#d7dde1;font-size:8px;font-weight:850;letter-spacing:.05em;text-transform:uppercase}.unsaved-badge-i556.visible{display:inline-flex}
       #pointMiniToolbar .tool-color{display:none!important}
@@ -613,6 +613,9 @@
     if (!picker) return false;
     if (picker.dataset.i556Registry === '1') return true;
     picker.dataset.i556Registry = '1';
+    picker.classList.remove('v384-flex-layout','v385-polished');
+    for(const id of ['v384MilSelectorFlexLayoutCss','v385MilSelectorPolishCss','v386MilSelectorFooterSpacingAuditCss']) document.getElementById(id)?.remove();
+    for(const prop of ['grid-template-rows','overflow','flex-direction','align-items','justify-content','display']) picker.style.removeProperty(prop);
     picker.innerHTML = `
       <header class="registry-head-i556">
         <span class="registry-head-icon-i556">T</span>
@@ -702,13 +705,15 @@
     setActiveFromSelection(state.selected);
     renderSetRail();
     const picker = byId('milPicker');
-    if (picker) picker.classList.add('active');
+    if (picker) {picker.style.removeProperty('display');picker.classList.add('active');}
     renderPicker();
   }
 
+  let meshChoiceI007=null;
   function closePicker() {
     const picker = byId('milPicker');
-    if (picker) picker.classList.remove('active');
+    if (picker) {picker.classList.remove('active');picker.style.display='none';}
+    if(meshChoiceI007){const choice=meshChoiceI007;meshChoiceI007=null;choice.close();}
   }
 
   function cardHtml(icon) {
@@ -852,6 +857,7 @@
   function applyPickerSelection() {
     const icon = state.selected;
     if (!icon) return;
+    if (state.pickerTarget === 'mesh-properties' && meshChoiceI007) {meshChoiceI007.pick(icon);closePicker();return;}
     if (state.pickerTarget === 'infrastructure') {
       document.dispatchEvent(new CustomEvent('takmap:infrastructure-icon-selected', { detail: {icon:JSON.parse(JSON.stringify(icon))} }));
       closePicker();
@@ -872,9 +878,9 @@
     window.v233MilSelected = icon.kind === 'milstd2525c' ? icon : null;
     const affiliation = byId('pointAffiliationI556');
     if (affiliation) affiliation.value = iconAffiliation(icon);
-    renderCreateSymbol();
     closePicker();
     openCreatePanel({preserveDraft:true});
+    renderCreateSymbol();
   }
 
   function clearPickerSelection() {
@@ -964,6 +970,7 @@
     const missionField = byId('pointMissionFieldI556');
     if (!destination || !missionField) return;
     missionField.hidden = destination.value !== 'mission';
+    let meshField=byId('pointMeshFieldI006');if(!meshField){meshField=document.createElement('div');meshField.id='pointMeshFieldI006';missionField.after(meshField);}meshField.hidden=destination.value!=='mesh';if(!meshField.hidden){const selected=new Set([...meshField.querySelectorAll('input:checked')].map(x=>x.value));meshField.replaceChildren();for(const m of (window.TakMapMeshV3I006?.memberships()||[]).filter(x=>x.enabled)){const label=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.value=m.meshId;cb.checked=selected.has(m.meshId);label.append(cb,document.createTextNode(' '+m.name));meshField.append(label);}if(!meshField.children.length)meshField.textContent='No enabled TOKEN MESH memberships';}
     if (destination.value === 'mission' && byId('pointMissionI556') && byId('pointMissionI556').disabled) {
       setCreateStatus('No accessible Data Sync Missions are currently loaded.', 'error');
     } else setCreateStatus('Ready to save the icon-based point.');
@@ -996,7 +1003,7 @@
           <div class="point-field-i556 wide"><label for="pointAffiliationI556">Affiliation</label><select class="point-control-i556" id="pointAffiliationI556"><option value="friendly">Friendly</option><option value="hostile">Hostile</option><option value="neutral">Neutral</option><option value="unknown">Unknown</option></select></div>
         </div>
         <section class="point-symbol-card-i556"><div class="point-symbol-stage-i556" id="pointSymbolPreviewI556"></div><div><div class="point-symbol-name-i556" id="pointSymbolNameI556">No symbol selected</div><div class="point-symbol-cot-i556" id="pointSymbolCotI556"></div><div class="point-symbol-path-i556" id="pointSymbolPathI556">Choose a registry-managed symbol.</div></div><button type="button" class="point-symbol-button-i556" id="pointChooseSymbolI556">Choose Symbol</button></section>
-        <section class="point-destination-i556"><div class="point-field-i556 wide"><label for="pointSaveDestinationI556">Save Destination</label><select class="point-control-i556" id="pointSaveDestinationI556"><option value="local">Local Data</option><option value="mission">Data Sync Mission</option></select></div><div class="point-field-i556 wide point-mission-field-i556" id="pointMissionFieldI556" hidden><label for="pointMissionI556">Mission</label><select class="point-control-i556" id="pointMissionI556"></select></div></section>
+        <section class="point-destination-i556"><div class="point-field-i556 wide"><label for="pointSaveDestinationI556">Save Destination</label><select class="point-control-i556" id="pointSaveDestinationI556"><option value="local">Local Data</option><option value="mission">Data Sync Mission</option><option value="mesh">TOKEN MESH</option></select></div><div class="point-field-i556 wide point-mission-field-i556" id="pointMissionFieldI556" hidden><label for="pointMissionI556">Mission</label><select class="point-control-i556" id="pointMissionI556"></select></div></section>
         <div class="point-field-i556"><label for="pointNotesInput">Notes / Remarks</label><textarea class="point-control-i556" id="pointNotesInput" placeholder="Description, tasking, or operational remarks"></textarea></div>
         <div class="point-status-i556" id="pointSaveStatusI556">Ready to save the icon-based point.</div>
       </div>
@@ -1188,6 +1195,7 @@
     if (button) button.disabled = true;
     setCreateStatus(destination === 'mission' ? 'Publishing to OpenTAKServer Mission…' : 'Saving to Local Data…');
     try {
+      if(destination==='mesh'){const meshIds=[...document.querySelectorAll('#pointMeshFieldI006 input:checked')].map(x=>x.value);if(!meshIds.length)throw Error('Select one or more enabled TOKEN MESH memberships.');const uid=createSession.meshUid||(createSession.meshUid=crypto.randomUUID());const result=await window.TakMapMeshV3I006.api('publish-point',{meshIds,uid,name,notes,lat:coord.lat,lon:coord.lon,affiliation,symbol:symbolPayload(icon)});const failed=result.results.filter(x=>!x.ok);await window.TakMapMeshV3I006.refresh();if(failed.length)throw Error('Some destinations failed: '+failed.map(x=>x.error).join('; '));setCreateStatus('Committed to Mesh journal; peer delivery is asynchronous.','ok');closeCreatePanel();if(typeof setActiveMapTool==='function')setActiveMapTool('move');return;}
       if (destination === 'mission') {
         if (!mission) throw new Error('Select an accessible Data Sync Mission.');
         const payload = {mission_name:mission, name, notes, lat:coord.lat, lon:coord.lon, affiliation, symbol:symbolPayload(icon)};
@@ -1362,6 +1370,7 @@
   }
 
   function dateAgeText(value) {
+    if(window.TakMapUserSettingsI045?.loaded&&value!=null&&value!=='')return window.TakMapUserSettingsI045.dateTime(value);
     const date = parsedDate(value);
     if (!date) return text(value);
     const stamp = `${pad2(date.getMonth() + 1)}/${pad2(date.getDate())}/${date.getFullYear()} ${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
@@ -1384,6 +1393,7 @@
   }
 
   function displayLocation(lat, lon) {
+    if(window.TakMapUserSettingsI045?.loaded)return window.TakMapUserSettingsI045.coord(lat,lon);
     const la = Number(lat), lo = Number(lon);
     if (!Number.isFinite(la) || !Number.isFinite(lo)) return '';
     const ll = {lat:la, lng:lo};
@@ -1496,7 +1506,18 @@
     };
   }
 
+  function currentLocalPointSymbolI047(object) {
+    const localId=text(object && (object.object_id || object.local_id || object._local_id || object.source_id));
+    if (!localId.startsWith('local-') || !objectIsPoint(object)) return null;
+    const saved=object.native_properties_i007?.symbol;
+    if (!saved || typeof saved !== 'object') return null;
+    const p=object.native_display_i007||{}, props=object.properties||{};
+    const path=text(p.iconsetpath ?? saved.iconsetpath ?? '');
+    return {name:object.name,callsign:object.callsign,lat:object.lat,lon:object.lon,kind:object.kind,geometry:object.geometry,iconsetpath:path,iconset_path:path,sidc:text(p.sidc ?? saved.sidc ?? ''),cot_type:text(p.cot_type ?? saved.cot_type ?? object.cot_type),mil2525_name:text(saved.name ?? p.mil2525_name ?? props.mil2525_name),mil2525_label:text(saved.label ?? p.mil2525_label ?? props.mil2525_label)};
+  }
   function objectSymbol(object) {
+    const saved=currentLocalPointSymbolI047(object);
+    if(saved){const custom=customSymbolForPath(saved,saved.iconsetpath);if(custom)return custom;const exact=milFromPoint(saved);if(exact?.name&&saved.mil2525_name&&exact.name===saved.mil2525_name)return exact;const resolved=currentMilResolution(saved);return resolved?milIconFromResolution(saved,resolved):exact;}
     const decision = directSymbolDecision(object);
     const authority = decisionAuthority(decision);
     // A current-event usericon decision is authoritative. Its CoT type is often
@@ -1579,6 +1600,7 @@
       dataSync ? popupRow('Mission', mission) : '',
       popupRow('Source', source),
       popupLocationRow(location),
+      popupRow('Altitude',(()=>{if(window.TakMapUserSettingsI045?.loaded)return window.TakMapUserSettingsI045.pointAltitude(object);const p=object?.properties||{},a=object?.altitudeSpec||p.altitudeSpec;if(a?.reference==='GROUND')return 'Ground Level';if(a&&a.meters!=null&&Number.isFinite(Number(a.meters)))return Number(a.meters).toLocaleString(undefined,{maximumFractionDigits:2})+' m '+a.reference;const h=object?.hae??p.hae??object?.altitude??p.altitude??object?.alt??p.alt;return h!=null&&String(h).trim()&&Number.isFinite(Number(h))&&Math.abs(Number(h))<8999999?Number(h).toLocaleString(undefined,{maximumFractionDigits:2})+' m HAE':'Ground Level'})()),
       popupRow('Added', added, 'point-popup-time-i572'),
       popupRow('Updated', updated, 'point-popup-time-i572'),
       popupSyncRow(sync),
@@ -1771,6 +1793,8 @@
   }
 
   async function openEditor(reference, mission, sourceKind) {
+    const stable=text(reference).replace(/^local:/,'');
+    if(sourceKind==='local'&&stable.startsWith('local-')&&window.TakMapMeshV3I006?.openLocal)return window.TakMapMeshV3I006.openLocal(stable);
     ensureEditor();
     const source = sourceKind === 'local' ? 'local' : 'datasync';
     state.editorSource = source;
@@ -1919,7 +1943,7 @@
       ? customIconHtml(object) : null;
     if (custom) return custom;
     const base = state.baseMilIconHtml;
-    return typeof base === 'function' ? base(object) : '';
+    return typeof base === 'function' ? base(currentLocalPointSymbolI047(object)||object) : '';
   }
   authoritativeMilIconHtml.__takMapI556 = true;
 
@@ -1928,11 +1952,11 @@
     // Preserve the selected icon even if the CoT type is a generic affiliation frame.
     if (icon && (icon.kind === 'custom' || icon.kind === 'unregistered') && icon.iconsetpath && window.L && typeof window.L.divIcon === 'function') {
       const custom = customIconHtml(object);
-      if (custom) return window.L.divIcon({className:'',html:custom,iconSize:[40,40],iconAnchor:[20,20],popupAnchor:[0,-18]});
+      if (custom) {const scale=(window.TakMapUserSettingsI045?.preferences.pointSize||100)/100;return window.L.divIcon({className:'tak-user-point-i049',html:custom,iconSize:[40*scale,40*scale],iconAnchor:[20*scale,20*scale],popupAnchor:[0,-18*scale],tooltipAnchor:[0,-18*scale]});}
     }
     const base = state.baseDataSyncIcon;
-    if (typeof base === 'function') return base(object);
-    return window.L && typeof window.L.divIcon === 'function' ? window.L.divIcon({className:'',html:authoritativeMilIconHtml(object),iconSize:[36,40],iconAnchor:[18,22]}) : null;
+    if (typeof base === 'function') return base(currentLocalPointSymbolI047(object)||object);
+    const scale=(window.TakMapUserSettingsI045?.preferences.pointSize||100)/100;return window.L && typeof window.L.divIcon === 'function' ? window.L.divIcon({className:'tak-user-point-i049',html:authoritativeMilIconHtml(object),iconSize:[36*scale,40*scale],iconAnchor:[18*scale,22*scale],tooltipAnchor:[0,-18*scale]}) : null;
   }
   authoritativeDataSyncIcon.__takMapI556 = true;
 
@@ -2101,6 +2125,7 @@
       summary:()=>state.summary,
       selected:()=>state.selected,
       open:openPicker,
+      chooseForMesh:(initial,pick,close)=>{if(!ensureRegistryModal()){close();return;}meshChoiceI007={pick,close};openPicker('mesh-properties',initial);},
       openPointEditor:(source,reference,mission)=>openEditor(reference,mission,source),
       closePointEditor:(reason)=>closeEditor(true, reason || 'external'),
       pointInfoHtml:(object,sourceKind)=>pointInfoPopupHtml(object,sourceKind),
@@ -2113,6 +2138,7 @@
       pointLocalId:localPointId,
       pointCenter:object=>objectIsPoint(object)?[Number(object.lat),Number(object.lon)]:null,
       ensureCreatePanel,
+      saveOverlookPoint:async (point)=>{const uid='34ae1613-9645-4222-a9d2-e5f243dea2865',path=uid+'/Hiking/mountain.png';const icon=(await loadCustomSet(uid)).find(x=>x.iconsetpath===path);if(!icon)throw Error('Mountain icon missing from registry');const props=localFeatureProperties(icon,'unknown',point.name,point.notes);props.cot_type='a-u-G';props.terrain_overlook_id=point.id;return uploadLocalPoint('Terrain Overlook '+point.id,{type:'Feature',geometry:{type:'Point',coordinates:[point.lon,point.lat]},properties:props});},
       refreshPopups:refreshPointPopups,
       redraw:redrawPointLayers,
       diagnostics:()=>({ready:state.ready,activeSet:state.activeSet,milIconsLoaded:usableMilIcons(window.v233MilIcons||[]).length,milCatalogLoading:!!state.milLoadPromise,milCatalogError:state.milError,otsIdentity:Object.assign({},state.otsIdentity||{}),customSetsCached:Array.from(state.customBySet.keys()),normalizedAssets:state.normalizedCache.size,editorSource:state.editorSource,customRendererAuthoritative:window.dataSyncIcon===authoritativeDataSyncIcon,popupRendererAuthoritative:!!(window.pointPopupHtml&&window.pointPopupHtml.__takMapI556),createPanelReady:!!(byId('pointSaveI556')&&byId('pointLocationI556')),errors:state.errors.slice()})
@@ -2968,6 +2994,7 @@
   }
   w.TakMapAtakIconParityI584HF2 = Object.freeze({version: VERSION, audit, processPayload, processRows, removeUid, authority});
   if (d && d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot, {once:true}); else boot();
+window.addEventListener('takmap:user-settings-i045',()=>window.TakMapIconRegistryI572?.refreshPopups());
 })(window, document);
 
 /* TAK Map i584 authoritative single-root civilian icon catalog hotfix hf1. */

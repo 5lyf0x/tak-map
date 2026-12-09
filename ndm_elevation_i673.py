@@ -5,6 +5,7 @@ TAK Map-owned cache files; original NDM archives are never changed. No elevation
 sample is invented on nodata, missing coverage or decoding failure.
 """
 from collections import OrderedDict
+from contextlib import closing
 import array
 import math
 import os
@@ -67,7 +68,7 @@ class Sampler:
                 try:
                     with z.open(info) as f,open(temp,'wb') as dst:
                         for block in iter(lambda:f.read(1024*1024),b''):dst.write(block)
-                    with sqlite3.connect(temp.as_uri()+'?mode=ro',uri=True,timeout=5) as con:
+                    with closing(sqlite3.connect(temp.as_uri()+'?mode=ro',uri=True,timeout=5)) as con:
                         tables={x[0] for x in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
                         if not {'tiles','metadata'}<=tables:raise NdmElevationError('Invalid NDM terrain.sqlite tables')
                         schema=con.execute("SELECT value FROM metadata WHERE name='schema'").fetchone()
@@ -112,7 +113,7 @@ class Sampler:
         with self.lock:
             if sid in self.indexes:return self.indexes[sid]
         uri=self.db_path(e).as_uri()+'?mode=ro&immutable=1'
-        with sqlite3.connect(uri,uri=True,timeout=5) as conn:
+        with closing(sqlite3.connect(uri,uri=True,timeout=5)) as conn:
             cols={x[1] for x in conn.execute('PRAGMA table_info(tiles)')}
             if not {'tile_id','west','south','east','north','rows','cols','encoding','data'} <= cols:
                 raise NdmElevationError('Missing NDM tiles columns')
@@ -152,7 +153,25 @@ class Sampler:
         value=(pts[0]*(1-dx)+pts[1]*dx)*(1-dy)+(pts[2]*(1-dx)+pts[3]*dx)*dy
         return round(value,2) if math.isfinite(value) else None
 
-    def sample(self,points):
+    def terrain_catalog(self):
+        """Native terrain never combines datasets whose vertical references are unknown."""
+        return {'datasets':[dict(id=e['dataset_id'],bounds=e['bounds'],resolution_m=e.get('resolution_m'),region=e.get('region')) for e in self.entries() if isinstance(e.get('bounds'),list) and len(e['bounds'])==4],'vertical_datum':'unknown'}
+    def terrain_tile(self,bounds):
+        """33x33 shared-edge geographic samples from one registered native dataset.
+        A partial tile is explicitly unavailable, never filled with invented elevations.
+        """
+        if not isinstance(bounds,list) or len(bounds)!=4:raise NdmElevationError('Invalid tile bounds')
+        w,s,e,n=map(float,bounds);entries=[v for v in self.covering((w,s,e,n)) if v['bounds'][0]<=w and v['bounds'][1]<=s and v['bounds'][2]>=e and v['bounds'][3]>=n]
+        if not entries:return dict(complete=False,reason='outside or partial dataset coverage')
+        points=[[n-(n-s)*y/32,w+(e-w)*x/32] for y in range(33) for x in range(33)]
+        for v in entries:
+            status=self.prepare(v)
+            if status=='error':continue
+            if status!='ready':raise NdmElevationError('NDM terrain cache preparing; retry later')
+            data=self.sample(points,dataset_id=v['dataset_id'])
+            if data['complete']:return dict(complete=True,width=33,height=33,elevations=data['elevations'],dataset_id=v['dataset_id'],vertical_datum=data['vertical_datum'])
+        return dict(complete=False,reason='Missing NDM elevation cells')
+    def sample(self,points,dataset_id=None):
         if not isinstance(points,list) or not 1<=len(points)<=4096:raise NdmElevationError('Batch must contain 1–4096 points')
         normalized=[]
         for c in points:
@@ -161,7 +180,7 @@ class Sampler:
             if not math.isfinite(lat) or not math.isfinite(lon) or abs(lat)>90 or abs(lon)>180:raise NdmElevationError('Invalid elevation point')
             normalized.append((lat,lon))
         bounds=(min(v[1] for v in normalized),min(v[0] for v in normalized),max(v[1] for v in normalized),max(v[0] for v in normalized))
-        entries=self.covering(bounds)
+        entries=[v for v in self.covering(bounds) if dataset_id is None or v['dataset_id']==dataset_id]
         if not entries:raise NdmElevationError('No registered NDM terrain covers these points')
         for e in entries:
             if self.prepare(e)!='ready':raise NdmElevationError('NDM terrain cache preparing; retry later')

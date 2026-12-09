@@ -18,8 +18,8 @@
    list/category headings, controls or card contents. */
 #sidebar {
   --tak-sidebar-heading-font:Manrope,system-ui,sans-serif;
-  --tak-sidebar-heading-size:12px;
-  --tak-sidebar-heading-weight:800;
+  --tak-sidebar-heading-size:14px;
+  --tak-sidebar-heading-weight:700;
   --tak-sidebar-heading-spacing:.06em;
   --tak-sidebar-heading-line:1.25;
   --tak-sidebar-heading-color:#dfe4e8;
@@ -41,3 +41,16 @@
   color:var(--tak-sidebar-heading-color)!important;
   font-style:normal!important;
 }
+
+/* i009 shared typography; only sidebar cards, not popups or map labels. */
+#sidebar{--tak-card-title:14px;--tak-card-section:12px;--tak-card-body:13px;--tak-card-button:13px;--tak-card-secondary:12px;--tak-card-status:11px;--tak-card-supplement:11px;--tak-card-weight:400;--tak-card-button-weight:600}
+#sidebar :is(.panel,#tokenMeshCardI660,#takVeilCardI665,#takInfraCardI685){font-size:var(--tak-card-body);line-height:1.4}
+#sidebar :is(.panel,#tokenMeshCardI660,#takVeilCardI665,#takInfraCardI685) :is(label,p,li,input,select,textarea,.ms-empty,.ms-mission-name){font-size:var(--tak-card-body)!important;line-height:1.4}
+#sidebar :is(.panel,#tokenMeshCardI660,#takVeilCardI665,#takInfraCardI685) :is(h3,h4,.subgroup-title,.subgroup-label,.section-head,.tak-bm-section-head-v506,.ms-eyebrow,.ms-section-head b,.ms-mission-cap){font-size:var(--tak-card-section)!important;font-weight:700!important;line-height:1.35!important}
+#sidebar :is(.panel,#tokenMeshCardI660,#takVeilCardI665,#takInfraCardI685) :is(button,.ms-action):not(.ms-collapse,.ms-switch,.tv-switch,.tv-chevron,.tak-card-collapse-v491,#meshAddI006){font-size:var(--tak-card-button)!important;font-weight:var(--tak-card-button-weight)!important;line-height:1.25!important;white-space:normal}
+#sidebar :is(.panel,#tokenMeshCardI660,#takVeilCardI665,#takInfraCardI685) :is(.chip,.status-chip,.tv-chip,.ms-chip,.ms-count){font-size:var(--tak-card-status)!important;font-weight:700!important;line-height:1.15!important}
+#sidebar :is(.panel,#tokenMeshCardI660,#takVeilCardI665,#takInfraCardI685) :is(small,.muted,.ms-summary,.ms-metric small,.mesh-stat-i009,.mesh-projection-i008){font-size:var(--tak-card-secondary)!important;line-height:1.4!important}
+#sidebar :is(.panel,#tokenMeshCardI660,#takVeilCardI665,#takInfraCardI685) :is(.ms-footnote,.ms-section-head small,.footnote){font-size:var(--tak-card-supplement)!important;line-height:1.4!important}
+#sidebar #tokenMeshCardI660 .v3-member summary{font-size:var(--tak-card-body)!important;font-weight:700;line-height:1.4!important}
+#sidebar #tokenMeshCardI660 .ms-grid.v3 button{min-height:36px}
+#sidebar #tokenMeshCardI660 #meshAddI006{font-size:22px!important}

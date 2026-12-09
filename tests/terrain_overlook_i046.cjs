@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const {optimizeViewshed,coveredPoint,viewshedScore}=require('../assets/tak-map-terrain-overlook-i037.js');
+const nx=41,ny=41,step=10,heights=new Float64Array(nx*ny),source=new Int32Array(nx*ny),mask=new Uint8Array(nx*ny),sources=[{datum:'MSL'}],range=120,height=10;
+const A=20*nx+10,B=20*nx+25,C=20*nx+20;
+const target=(tx,ty,alt={reference:'GROUND',meters:null})=>({tx,ty,alt,name:`${tx},${ty}`});
+let input={nx,ny,step,heights,source,mask,sources,range,height,targets:[target(30,18),target(31,24)]};
+mask[A]=mask[B]=mask[C]=1;
+for(let y=0;y<ny;y++)heights[y*nx+21]=100;
+let r=optimizeViewshed(input);assert.equal(r.i,B);assert.equal(r.qualified,1);assert.equal(r.checked,3);assert(r.targets.every(t=>t.status==='visible'));console.log('PASS all-target constraint excludes otherwise eligible candidates across obstruction');
+assert(r.targets[1].distance<range);input.targets=[target(39,20),target(31,24)];r=optimizeViewshed(input);assert(r.targets[0].distance>range);assert.equal(r.targets[0].status,'visible');console.log('PASS targets beyond viewshed radius still tested');
+mask[B]=0;assert.throws(()=>optimizeViewshed(input),/No qualifying location/);console.log('PASS no qualifying sampled location, no relaxed result');
+mask[B]=1;input.targets=[target(30,18,{reference:'HAE',meters:300}),target(31,24)];assert.throws(()=>optimizeViewshed(input),/No qualifying/);console.log('PASS incompatible altitude datum not counted visible');
+input.targets=[target(30,18,{reference:'AGL',meters:10}),target(31,24)];r=optimizeViewshed(input);assert.equal(r.targets[0].altitude,10);source[18*nx+30]=-1;assert.throws(()=>optimizeViewshed(input),/No qualifying/);source[18*nx+30]=0;console.log('PASS AGL and missing target sample');
+heights.fill(0);mask.fill(0);for(let y=8;y<33;y++)for(let x=8;x<33;x++)mask[y*nx+x]=1;input.targets=[target(3,3),target(38,38)];r=optimizeViewshed(input);assert(mask[r.i]);assert(r.targets.every(t=>t.status==='visible'));assert.equal(r.qualified,625);console.log('PASS progressive refinement keeps all-target qualification and shape mask');

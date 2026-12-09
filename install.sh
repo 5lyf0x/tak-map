@@ -9,9 +9,10 @@ WRAPPER="/usr/local/sbin/tak-map-action"
 SUDOERS="/etc/sudoers.d/tak-map"
 USER_NAME="takmap"
 PAM_SERVICE_FILE="/etc/pam.d/tak-map"
-DEFAULT_OTS_IP="${TAK_MAP_OTS_IP:-10.10.10.2}"
 if [[ "${EUID}" -ne 0 ]]; then echo "Run with sudo: sudo ./install.sh"; exit 1; fi
 
+# Incremental SQLite BLOB streaming is required for Mesh large-file transfer.
+/usr/bin/python3 -c 'import sqlite3; assert hasattr(sqlite3.Connection, "blobopen")' || { echo 'Python 3.11+ SQLite incremental BLOB API required; existing installation not changed.' >&2; exit 1; }
 # i651: install pinned native Valhalla before changing the existing TAK Map tree.
 # Unsupported CPU, missing network or a bad upstream checksum aborts the upgrade safely.
 python3 scripts/install-valhalla-i651.py --dest "$APP_DIR/vendor/valhalla-3.6.3"
@@ -162,6 +163,19 @@ if ! command -v avahi-browse >/dev/null 2>&1; then
   fi
 fi
 
+# i051 removable-storage discovery uses util-linux; Linux filesystem drivers
+# provide direct access. NTFS fallback is optional and installed when available.
+if ! command -v lsblk >/dev/null 2>&1 || ! command -v mount >/dev/null 2>&1 || ! command -v umount >/dev/null 2>&1; then
+  if command -v apt-get >/dev/null 2>&1; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y util-linux mount || echo "WARNING: USB storage discovery tools unavailable. Existing map features remain usable."
+  fi
+fi
+if ! command -v mount.ntfs >/dev/null 2>&1 && ! command -v mount.ntfs-3g >/dev/null 2>&1 && ! grep -qw ntfs3 /proc/filesystems && ! (command -v modinfo >/dev/null 2>&1 && modinfo ntfs3 >/dev/null 2>&1); then
+  if command -v apt-get >/dev/null 2>&1; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y ntfs-3g || echo "WARNING: NTFS driver not available; other supported USB filesystems remain usable."
+  fi
+fi
+
 mkdir -p "$APP_DIR" "$DATA_DIR" "$DATA_DIR/backup_restore_i674" "$DATA_DIR/diagnostics" "$DATA_DIR/config_backups" "$DATA_DIR/upload_staging" "$DATA_DIR/send_packages" "$DATA_DIR/tak_map_tile_cache" "$DATA_DIR/ots_user_credentials" "$DATA_DIR/sentinel_hub_users" "$DATA_DIR/sentinel_hub_cache" "$DATA_DIR/data_sync_snapshots_i568" "$DATA_DIR/mission_unlock_users_i572" "$DATA_DIR/mission_unlock_users_i575" "$DATA_DIR/data_sync_transport_authority_i584_hf2" "$DATA_DIR/ots_trust" "$DATA_DIR/infrastructure"
 install -m 0644 tak_map_backup_i674.py "$APP_DIR/tak_map_backup_i674.py"
 install -m 0644 ndm_packages_i651.py "$APP_DIR/ndm_packages_i651.py"
@@ -174,11 +188,24 @@ install -m 0644 tak_map_infrastructure_i687.py "$APP_DIR/tak_map_infrastructure_
 install -m 0644 tak_map_infrastructure_i688.py "$APP_DIR/tak_map_infrastructure_i688.py"
 install -m 0644 scripts/tak_map_import_geometry_audit_i679.py "$APP_DIR/tak_map_import_geometry_audit_i679.py"
 install -m 0644 ndm_elevation_i673.py "$APP_DIR/ndm_elevation_i673.py"
+install -m 0644 tak_map_geochat_i019.py "$APP_DIR/tak_map_geochat_i019.py"
+install -m 0644 tak_map_chat_auth_i019.py "$APP_DIR/tak_map_chat_auth_i019.py"
 install -m 0755 ndm_ctl_i651.py "$APP_DIR/ndm_ctl_i651.py"
+install -m 0644 token_mesh_v6_i013.py "$APP_DIR/token_mesh_v6_i013.py"
+install -m 0644 token_mesh_chat_codec_i014.py "$APP_DIR/token_mesh_chat_codec_i014.py"
+install -m 0644 token_mesh_chat_relay_i015.py "$APP_DIR/token_mesh_chat_relay_i015.py"
+install -m 0644 token_mesh_chat_account_i016.py "$APP_DIR/token_mesh_chat_account_i016.py"
+rm -f "$APP_DIR/token_mesh_migration_i016.py"
+install -m 0644 token_mesh_resources_i015.py "$APP_DIR/token_mesh_resources_i015.py"
 install -m 0644 token_mesh_i660.py "$APP_DIR/token_mesh_i660.py"
 install -m 0644 token_mesh_wire_i660.py "$APP_DIR/token_mesh_wire_i660.py"
 install -m 0644 token_mesh_transport_i660.py "$APP_DIR/token_mesh_transport_i660.py"
 install -m 0644 token_mesh_projection_i660.py "$APP_DIR/token_mesh_projection_i660.py"
+install -m 0644 token_mesh_pli_i010.py "$APP_DIR/token_mesh_pli_i010.py"
+install -m 0644 token_mesh_v3_i006.py "$APP_DIR/token_mesh_v3_i006.py"
+install -m 0644 token_mesh_api_i006.py "$APP_DIR/token_mesh_api_i006.py"
+install -m 0644 native_geometry_i027.py "$APP_DIR/native_geometry_i027.py"
+install -m 0644 token_mesh_properties_i007.py "$APP_DIR/token_mesh_properties_i007.py"
 install -m 0644 tak_map_radar_i693.py "$APP_DIR/tak_map_radar_i693.py"
 install -m 0644 tak_map_radar_history_i696.py "$APP_DIR/tak_map_radar_history_i696.py"
 # i698 polygon-clipped U.S. state offline downloader (runtime has no GIS library dependency).
@@ -187,14 +214,23 @@ install -m 0644 tak_map_offline_downloader_i698.py "$APP_DIR/tak_map_offline_dow
 # i003 offline tile pool is imported unconditionally during TAK Map startup.
 install -m 0644 tak_map_offline_perf_i003.py "$APP_DIR/tak_map_offline_perf_i003.py"
 install -m 0644 tak_map_radar_i692.py "$APP_DIR/tak_map_radar_i692.py"
+install -o root -g root -m 0644 tak_map_usb_maps_i051.py "$APP_DIR/tak_map_usb_maps_i051.py"
+install -o root -g root -m 0644 tak_map_usb_mount_i051.py /usr/local/sbin/tak-map-usb-mount-i051.py
 cp tak_dashboard.py "$APP_DIR/tak_dashboard.py"
 install -m 0644 VERSION "$APP_DIR/VERSION"
 chmod 0755 "$APP_DIR/tak_dashboard.py"
 mkdir -p "$APP_DIR/assets"
+install -m 0644 assets/tak-map-usb-maps-i051.js "$APP_DIR/assets/tak-map-usb-maps-i051.js"
 install -m 0644 assets/tak-map-token-mesh-i661.html "$APP_DIR/assets/tak-map-token-mesh-i661.html"
 install -m 0644 assets/tak-map-token-mesh-i662.html "$APP_DIR/assets/tak-map-token-mesh-i662.html"
 install -m 0644 assets/tak-map-token-mesh-i663.html "$APP_DIR/assets/tak-map-token-mesh-i663.html"
 install -m 0644 assets/tak-map-token-mesh-i664.html "$APP_DIR/assets/tak-map-token-mesh-i664.html"
+install -m 0644 assets/tak-map-chat-i016.js "$APP_DIR/assets/tak-map-chat-i016.js"
+install -m 0644 assets/tak-map-drawing-gesture-i040.js "$APP_DIR/assets/tak-map-drawing-gesture-i040.js"
+install -m 0644 assets/tak-map-terrain-overlook-i037.js "$APP_DIR/assets/tak-map-terrain-overlook-i037.js"
+install -m 0644 assets/tak-map-ndm-terrain-i019.js "$APP_DIR/assets/tak-map-ndm-terrain-i019.js"
+install -m 0644 assets/tak-map-mesh-pli-i010.js "$APP_DIR/assets/tak-map-mesh-pli-i010.js"
+install -m 0644 assets/tak-map-token-mesh-i006.html "$APP_DIR/assets/tak-map-token-mesh-i006.html"
 install -m 0644 tak_map_veil_i665.py "$APP_DIR/tak_map_veil_i665.py"
 install -m 0644 tak_map_veil_api_i666.py "$APP_DIR/tak_map_veil_api_i666.py"
 install -m 0644 tak_map_veil_identity_i668.py "$APP_DIR/tak_map_veil_identity_i668.py"
@@ -252,6 +288,10 @@ install -m 0644 assets/tak-map-ndm-data-i652.js "$APP_DIR/assets/tak-map-ndm-dat
 install -m 0644 assets/tak-map-route-editor-i654.js "$APP_DIR/assets/tak-map-route-editor-i654.js"
 install -m 0644 assets/tak-map-backup-i674.js "$APP_DIR/assets/tak-map-backup-i674.js"
 install -m 0644 assets/tak-map-basemap-stack-i673.js "$APP_DIR/assets/tak-map-basemap-stack-i673.js"
+install -m 0644 tak_map_user_settings_i045.py "$APP_DIR/tak_map_user_settings_i045.py"
+install -m 0644 assets/tak-map-user-settings-i045.js "$APP_DIR/assets/tak-map-user-settings-i045.js"
+install -m 0644 assets/tak-map-account-i052.js "$APP_DIR/assets/tak-map-account-i052.js"
+install -m 0644 assets/tak-map-account-i052.css "$APP_DIR/assets/tak-map-account-i052.css"
 install -m 0644 tak_map_user_basemap_i699.py "$APP_DIR/tak_map_user_basemap_i699.py"
 # i698 single-pack state/region downloads, browser controls and read-only polygon catalog.
 install -m 0644 assets/tak-map-offline-us-regions-i698.json "$APP_DIR/assets/tak-map-offline-us-regions-i698.json"
@@ -261,6 +301,7 @@ install -m 0644 assets/tak-map-mvum-i673.js "$APP_DIR/assets/tak-map-mvum-i673.j
 install -m 0644 assets/tak-map-routing-dropdown-i675.js "$APP_DIR/assets/tak-map-routing-dropdown-i675.js"
 install -m 0644 assets/tak-map-route-input-i678.js "$APP_DIR/assets/tak-map-route-input-i678.js"
 install -m 0644 assets/tak-map-route-elevation-i681.js "$APP_DIR/assets/tak-map-route-elevation-i681.js"
+install -m 0644 assets/tak-map-theme-i011.css "$APP_DIR/assets/tak-map-theme-i011.css"
 install -m 0644 assets/tak-map-sidebar-uniform-i684.css "$APP_DIR/assets/tak-map-sidebar-uniform-i684.css"
 install -m 0644 assets/tak-map-sidebar-order-i684.js "$APP_DIR/assets/tak-map-sidebar-order-i684.js"
 install -m 0644 assets/tak-map-infrastructure-i685.css "$APP_DIR/assets/tak-map-infrastructure-i685.css"
@@ -289,6 +330,15 @@ install -m 0644 assets/tak-map-weather-i691.css "$APP_DIR/assets/tak-map-weather
 install -m 0644 assets/tak-map-status-strip-i690.js "$APP_DIR/assets/tak-map-status-strip-i690.js"
 install -m 0644 assets/tak-map-status-strip-i690.css "$APP_DIR/assets/tak-map-status-strip-i690.css"
 install -m 0644 assets/tak-map-road-search-i678.js "$APP_DIR/assets/tak-map-road-search-i678.js"
+# i023: explicitly install all original VEIL EUD variants.
+install -d -m 0755 "$APP_DIR/assets/eud-veil"
+for team in blue brown cyan dark-blue dark-green green magenta maroon orange purple red teal white yellow unknown; do
+  for state in current stale invalid; do
+    icon="$team-$state.png"
+    install -m 0644 "assets/eud-veil/$icon" "$APP_DIR/assets/eud-veil/$icon"
+    cmp -s "assets/eud-veil/$icon" "$APP_DIR/assets/eud-veil/$icon" || { echo "EUD icon install failed: $icon"; exit 1; }
+  done
+done
 install -m 0644 assets/ais-civil.png "$APP_DIR/assets/ais-civil.png"
 install -m 0644 assets/ais-law.png "$APP_DIR/assets/ais-law.png"
 install -m 0644 assets/tak-map-sidebar-performance-v491.js "$APP_DIR/assets/tak-map-sidebar-performance-v491.js"
@@ -322,6 +372,9 @@ for runtime_asset in \
   tak-map-infrastructure-i689.js \
   tak-map-infrastructure-i689.css \
   tak-map-sidebar-uniform-i684.css \
+  tak-map-theme-i011.css \
+  tak-map-drawing-gesture-i040.js \
+  tak-map-terrain-overlook-i037.js \
   tak-map-veil-i665.js \
   tak-map-veil-i666.js \
   tak-map-weather-i693.js \
@@ -2866,8 +2919,9 @@ ensure_env_default TAK_MAP_REPLAY_TIMEOUT 120
 ensure_env_default TAK_MAP_GATEWAY_DATA_AUTH_MODE auto
 ensure_env_default TAK_MAP_REPLAY_AUTH_MODE certificate
 ensure_env_default TAK_MAP_GATEWAY_DATA_VERIFY_TLS true
-# i630 OpenTAKServer 1.7.13 remote-auth default. Override at install time with TAK_MAP_OTS_IP.
-ensure_env_default TAK_MAP_OTS_DEFAULT_SERVER "https://${DEFAULT_OTS_IP}"
+# OTS is configured explicitly through the application; never bootstrap a default.
+# Remove retired installer-owned fallback settings; saved OTS connection is untouched.
+sed -i '/^TAK_MAP_OTS_DEFAULT_SERVER=/d; /^TAK_MAP_DEFAULT_OTS_ADDRESS=/d' "$ENV_FILE"
 ensure_env_default TAK_MAP_OTS_TRUSTSTORE_PASSWORD_FALLBACK "atakatak"
 # i508 TAK Gateway split-layer composite basemaps. Enrollment writes the secure Gateway
 # base URL so browsers request composite tiles directly from Gateway over HTTPS.
@@ -2882,9 +2936,22 @@ ensure_env_default TAK_MAP_GATEWAY_BASEMAP_TIMEOUT 20
 if grep -qx 'TAK_MAP_REPLAY_TIMEOUT=20' "$ENV_FILE" 2>/dev/null; then
   sed -i 's/^TAK_MAP_REPLAY_TIMEOUT=20$/TAK_MAP_REPLAY_TIMEOUT=120/' "$ENV_FILE"
 fi
-echo "Bootstrapping OpenTAKServer hostname/TLS mapping for ${DEFAULT_OTS_IP}..."
-if ! "$WRAPPER" ots-host-bootstrap "$DEFAULT_OTS_IP"; then
-  echo "WARNING: OTS hostname bootstrap could not complete during install. Configure OTS will retry automatically when the server is reachable."
+# Only clear managed OTS host entries when no explicit saved connection exists.
+# Invalid/unreadable state is not evidence that a connection is absent.
+if /usr/bin/python3 - "$DATA_DIR/ots_connection.json" <<'PYOTSSTATE'
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+try:
+    if not p.exists(): sys.exit(0)
+    cfg = json.loads(p.read_text())
+    if not isinstance(cfg, dict): sys.exit(1)
+    sys.exit(1 if any(cfg.get(k) for k in ('base_url','api_url','cot_host','transport_host','tls_server_name')) else 0)
+except Exception:
+    sys.exit(1)
+PYOTSSTATE
+then
+  "$WRAPPER" ots-host-clear >/dev/null || echo "WARNING: Could not clear obsolete TAK Map-managed OTS hostname entries."
 fi
 
 mkdir -p /etc/tak-map
@@ -3609,7 +3676,27 @@ if [[ -d "$HOME/ots/ca" ]]; then
   fi
 fi
 
+# i051: mount recognized USB filesystems read-only. No web-controlled paths.
+cat > /etc/systemd/system/tak-map-usb-mount.service <<'USBUNIT'
+[Unit]
+Description=TAK Map read-only USB map storage discovery
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/sbin/tak-map-usb-mount-i051.py
+TimeoutStartSec=60
+USBUNIT
+cat > /etc/systemd/system/tak-map-usb-mount.timer <<'USBTIMER'
+[Unit]
+Description=Detect connected USB map storage
+[Timer]
+OnBootSec=2s
+OnUnitInactiveSec=4s
+AccuracySec=1s
+[Install]
+WantedBy=timers.target
+USBTIMER
 systemctl daemon-reload
+systemctl enable --now tak-map-usb-mount.timer
 systemctl enable tak-map-valhalla.service >/dev/null
 systemctl enable --now tak-map.service
 systemctl restart tak-map.service
@@ -3650,7 +3737,43 @@ for runtime_url in \
   fi
 done
 
+# i043: runtime JavaScript and CSS must be deployed byte-identically and served with a compatible MIME type.
+# Use the shipped manifest of active runtime URLs, generated from the assembled page and registered runtime assets.
+while IFS= read -r runtime_asset; do
+  [[ -n "$runtime_asset" ]] || continue
+  expected="$APP_DIR/assets/$runtime_asset"
+  if [[ ! -s "$expected" ]]; then echo "ERROR: missing required runtime file: $runtime_asset"; exit 1; fi
+  if ! cmp -s "assets/$runtime_asset" "$expected"; then echo "ERROR: runtime file differs from package: $runtime_asset"; exit 1; fi
+  # Some legacy runtime handlers only implement GET; verify MIME with the actual GET instead of requiring HEAD.
+  runtime_tmp="$(mktemp)"
+  runtime_meta="$(curl -sS --max-time 15 -o "$runtime_tmp" -w '%{http_code} %{content_type} %{redirect_url}' "$TAK_MAP_RUNTIME_BASE/$runtime_asset?install-check=i043")" || { rm -f "$runtime_tmp"; echo "ERROR: runtime GET failed: $runtime_asset"; exit 1; }
+  runtime_status="${runtime_meta%% *}"
+  runtime_mime="${runtime_meta#* }"
+  # Preserve authorization on existing private assets. Only an explicitly known login redirect is accepted here;
+  # the authenticated handler regression verifies their real HTTP 200/MIME/bytes separately.
+  if [[ "$runtime_status" == 302 && "$runtime_meta" == *'/tak-map/login' ]] && grep -Fxq "$runtime_asset" scripts/runtime_assets_protected_i043.txt; then
+    rm -f "$runtime_tmp"; continue
+  fi
+  if [[ "$runtime_status" != 200 ]]; then rm -f "$runtime_tmp"; echo "ERROR: runtime HTTP $runtime_status: $runtime_asset"; exit 1; fi
+  case "$runtime_asset:$runtime_mime" in
+    *.js:application/javascript*|*.js:text/javascript*|*.js:application/x-javascript*|*.css:text/css*) ;;
+    *) rm -f "$runtime_tmp"; echo "ERROR: runtime MIME mismatch: $runtime_asset ($runtime_mime)"; exit 1;;
+  esac
+  if ! cmp -s "$runtime_tmp" "$expected"; then rm -f "$runtime_tmp"; echo "ERROR: runtime response differs from deployed asset: $runtime_asset"; exit 1; fi
+  rm -f "$runtime_tmp"
+done < scripts/runtime_assets_i043.txt
+for runtime_asset in tak-map-deferred-i553.json tak-map-token-mesh-i006.html; do
+  cmp -s "assets/$runtime_asset" "$APP_DIR/assets/$runtime_asset" || { echo "ERROR: missing or mismatched runtime asset: $runtime_asset"; exit 1; }
+done
+
 echo
+for icon in "$APP_DIR"/assets/eud-veil/*.png; do
+  if ! curl -fsS --max-time 4 "$TAK_MAP_RUNTIME_BASE/eud-veil/$(basename "$icon")?install-check=i026" | cmp -s - "$icon"; then
+    echo "ERROR: installed EUD icon HTTP verification failed: $(basename "$icon")"
+    exit 1
+  fi
+done
+
 echo "Installed and started tak-map.service"
 echo "Valhalla 3.6.3 auto-start enabled when a valid local graph is selected (localhost only)."
 echo

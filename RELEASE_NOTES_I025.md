@@ -1,0 +1,5 @@
+# TAK Map 1.5.0-i025
+- Automatically classify clean memberships as receive-only weather when the authenticated VEIL r93 publisher UUID is recognized in TCP PING/PONG. Preserve the setting on restart and do not convert mixed journals containing foreign objects; prevent outgoing operations, catalog and Chat exchanges specifically to VEIL weather peers even in a mixed membership. Recognition uses group-authenticated identity, not a separate publisher certificate.
+- Remove manual Weather Mode API and buttons, remove Weather Layers button from Token Mesh pane, move per-Mesh FIS-B layer settings into existing Weather Overlays panel, hide FILE and PLI controls for read-only memberships.
+- Keep canonical login version and installer EUD verification current. Add available size to file deletion confirmation; avoid unnecessary native revision on no-op save and ensure offline MBTiles connection closes when final commit fails.
+- Preserve field-tested metadata-only FILE synchronization and selected retrieval, v6 protocol and prior user data. No comprehensive per-peer protection, EUD correlation or migration changes.

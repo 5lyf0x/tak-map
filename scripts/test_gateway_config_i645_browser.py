@@ -4,7 +4,7 @@ from http.server import HTTPServer,BaseHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 JS=str(Path(__file__).resolve().parents[1]/'assets'/'tak-map-gateway-config-i645.js')
 HTML='''<!doctype html><html><head></head><body><div id="sidebar"><div id="gatewayDataPanelV476" class="gateway-data-v491"><div class="gateway-status-row"><div id="gatewayDataStatusV476"><span></span><span>Connecting</span></div><button id="gatewayDataRefreshV476" class="layer-button">Refresh</button></div></div></div></body></html>'''
-settings={'ok':True,'host':'10.10.10.101','port':8090,'protocol':'http','auth_mode':'none','verify_tls':True,'ca_cert_path':'','client_cert_path':'','client_key_path':'','api_url':'http://10.10.10.101:8090/api/external-sources/v1','configuration_error':''}
+settings={'ok':True,'host':'192.0.2.101','port':8090,'protocol':'http','auth_mode':'none','verify_tls':True,'ca_cert_path':'','client_cert_path':'','client_key_path':'','api_url':'http://192.0.2.101:8090/api/external-sources/v1','configuration_error':''}
 class Host(BaseHTTPRequestHandler):
  def do_GET(self):
   b=HTML.encode();self.send_response(200);self.send_header('Content-Type','text/html');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
@@ -33,7 +33,7 @@ with sync_playwright() as p:
  assert page.locator('#gatewayConfigActionGroupI645').locator('button').all_inner_texts()==['Configure','Refresh']
  page.locator('#gatewayConfigButtonI645').click()
  page.wait_for_selector('#takGatewayConfigModalI645:not([hidden])')
- assert page.locator('#gwcHostI645').input_value()=='10.10.10.101'
+ assert page.locator('#gwcHostI645').input_value()=='192.0.2.101'
  assert page.locator('#gwcAuthI645').input_value()=='none'
  assert not page.locator('#gwcCaBlockI645').is_visible()
  page.locator('#gwcProtocolI645').select_option('https')
